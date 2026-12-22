@@ -59,24 +59,86 @@ What each comparison shows:
 5. **Same limits everywhere:** retries, review depth, effort levels and model versions. Write them down before the first run and do not change them midway.
 6. **Routing rule first.** The rule for setup 2 is written before it starts.
 7. **Log everything**, including failed and abandoned attempts.
+8. **Repeat runs.** Every setup builds the same small set of features three times, see [Repeat set](#repeat-set). One run cannot show small differences.
+9. **Same extras everywhere.** An improvement such as a cleanup pass or an add-on is either in all four setups or in none.
+
+### Repeat set
+
+- Choose 8 to 10 features of the app: some easy, some medium, some hard.
+- Each feature can be built alone from the same frozen starting commit and has its own hidden tests.
+- Each setup splits a feature into tasks in its own style, so results are compared per feature, not per task.
+- Each setup builds every feature **three times**, always in a new session and a fresh clone.
+- The routing rule for setup 2 describes **types** of tasks. It never names a feature from this set, otherwise setup 2 would be tuned to its own test.
+
+With 10 features and 3 repeats there are 30 results per setup. That is still a small sample: differences below roughly **20 to 25 percentage points** can be luck and count as a tie.
 
 ### If the local model gets stuck
 
-- **Setup 2:** the task goes to Sonnet after two failed attempts, and this is logged.
-- **Setups 3 and 4:** the task is marked failed and the run continues. If Opus or Sonnet fixed it, the result would no longer show what local can do. If a failed task blocks others, Opus writes the smallest replacement that unblocks them, and it still counts as failed.
+Every task gets at most **three attempts** in every setup.
+
+- **Setup 2:** if local fails twice, Sonnet makes the third attempt, and this is logged.
+- **Setups 3 and 4:** all three attempts are local. After that the task is marked failed and the run continues. If Opus or Sonnet fixed it, the result would no longer show what local can do. If a failed task blocks others, Opus writes the smallest replacement that unblocks them, and it still counts as failed.
+
+## Checks for every task
+
+### Protected files
+
+Agents sometimes weaken a check instead of fixing the code. The coder may not change:
+
+- tests and test helpers, such as `conftest.py`
+- settings for the tests, linter and type checker, **including `pyproject.toml`**
+- the list of dependencies and its lock file
+- the check scripts themselves
+
+A script compares these files with the starting commit after every attempt. Any change fails the attempt. The script also fails code that newly switches a check off, for example with `# noqa`, `# type: ignore` or a skipped test. If a task really needs a new dependency or setting, Opus makes that change before the task starts.
+
+### Checks matched to risk
+
+Opus gives each task a risk level when it splits the work. The levels are the same in every setup.
+
+| Risk | Examples | Checks |
+|---|---|---|
+| Low | One function with clear rules, no shared code | Automatic checks only |
+| Medium | Several functions, or code that other parts use | Automatic checks, then the normal review |
+| High | Login, permissions, money, deleting or changing stored data, the main algorithm | Automatic checks, then an Opus review |
+
+Automatic checks are always: allowed files only, protected files unchanged, linter, types, the task's tests, then all existing tests.
+
+### Merging
+
+1. Merge one task at a time, in dependency order.
+2. Update the task's branch to the latest main version first, then run **all** tests again.
+3. If something breaks, do not merge. Send the task back with the conflict or the test output. This counts as an attempt.
 
 ## What to measure
 
 | Metric | Notes |
 |---|---|
 | Hidden tests passed | Main quality score |
-| Tasks passed on the first attempt | Shows how well the tasks fit the coder |
+| Passed on the first try | Shows how well the tasks fit the coder |
+| Passed within three tries | Shows whether the setup gets there in the end |
+| Spread between repeats | How much the three runs of the same feature differ |
 | Average attempts per task | |
 | Failed or escalated tasks | |
+| Protected-file violations | How often the coder tried to change a check |
 | Opus tokens, input and output | Kept separate from Sonnet |
 | Sonnet tokens, input and output | |
 | Total time | Local runs will be much slower |
 | My rating, 1 to 5 | Code quality and how the app feels to use |
+
+The two success scores:
+
+$$
+\text{First try} = \frac{\text{passed on attempt 1}}{\text{all tasks}} \times 100\%
+$$
+
+$$
+\text{Within three} = \frac{\text{passed on attempt 1, 2 or 3}}{\text{all tasks}} \times 100\%
+$$
+
+A big gap between them means the retries are doing the work, so better specs could save time. In setup 2, also note how many of the third attempts were done by Sonnet.
+
+The number of tasks differs between setups because the tasks differ in size. To compare setups, use the hidden tests passed per feature. The two scores above explain why a setup did well or badly.
 
 Claude cost of a run, using the token prices on the day:
 
@@ -92,7 +154,7 @@ $$
 \text{Saving} = \left( 1 - \frac{C_{\text{run}}}{C_{\text{setup 1}}} \right) \times 100\%
 $$
 
-One run per setup is noisy, so treat small differences as a tie. Repeat the closest ones if there is time.
+Local tokens are logged separately at zero Claude cost. Check that the cost tool does not charge an unknown local model at Claude prices.
 
 ## Steps
 
@@ -110,7 +172,10 @@ One run per setup is noisy, so treat small differences as a tie. Repeat the clos
 - [ ] Choose the app
 - [ ] Opus writes the architecture and interfaces, then freeze them
 - [ ] Write the hidden acceptance tests and store them outside the repo
-- [ ] Write the automatic checks: tests, linter, allowed files, tests unchanged
+- [ ] Choose the repeat set and make its starting commit
+- [ ] Write the automatic checks, including the protected-files script
+- [ ] Test the checks on purpose: change a test, loosen `pyproject.toml`, add a `# noqa`. Each one must fail
+- [ ] Update the planner manual (`OPUS_PLANNER.md`) to match this plan and add it to the repo
 - [ ] Fix the limits, effort levels and model versions
 - [ ] Prepare the Sonnet-sized tasks for setups 1 and 4
 
@@ -118,13 +183,22 @@ One run per setup is noisy, so treat small differences as a tie. Repeat the clos
 
 ### Phase 2: Runs
 
+Repeat set first, because it is smaller and shows problems early. Three runs of each:
+
 - [ ] Setup 1
 - [ ] Setup 4
 - [ ] Check: use these two results to write the routing rule for setup 2
 - [ ] Setup 3
 - [ ] Setup 2
 
-**Done when:** all four have a row in the results table in the logbook.
+Then the whole app, once per setup. This shows integration problems and the total cost:
+
+- [ ] Setup 1
+- [ ] Setup 4
+- [ ] Setup 3
+- [ ] Setup 2
+
+**Done when:** all four have a row in both results tables in the logbook.
 
 ### Phase 3: Compare
 
@@ -133,9 +207,29 @@ One run per setup is noisy, so treat small differences as a tie. Repeat the clos
 
 ### Phase 4: Improve the winner
 
-- [ ] Turn on the learning loop: record failures, turn repeated ones into rules, use them in new specs
+Add one change at a time and rerun the repeat set, so it is clear what helped.
+
+- [ ] Turn on the learning loop: record failures, turn repeated ones into lessons, use them in new specs
+- [ ] Give every lesson a confidence score, see below
+- [ ] Add a cleanup pass: after the tests pass, a new session removes unneeded code and all tests run again
 - [ ] Try several attempts per task and keep the best one
 - [ ] Give the local model examples of accepted code
+
+#### Confidence of a lesson
+
+| Event | Change |
+|---|---|
+| New lesson | Starts at 0.3 |
+| The failure happens again without the lesson in the spec | +0.2 |
+| The lesson was in the spec and the failure did not happen | +0.1 |
+| The lesson was in the spec and the failure happened anyway | -0.2 |
+
+- The score stays between 0 and 0.9.
+- **0.5 or more:** used in every spec it fits.
+- **From 0.2 to below 0.5:** only used when the task closely matches the original failure.
+- **Below 0.2:** retired. It moves to an archive with the reason, and is not deleted.
+
+These numbers are starting values, not measured ones. Adjust them after the first 20 lessons.
 
 ### Phase 5: Automate
 
@@ -151,7 +245,7 @@ One run per setup is noisy, so treat small differences as a tie. Repeat the clos
 | Local server | Magnitude, with llama.cpp as the fallback |
 | Coding tool for the local model | Not chosen |
 | Order of runs | 1, 4, 3, 2 |
-| Attempts per task | 3, or 2 before a task goes to Sonnet in setup 2 |
+| Size of the repeat set | 10 features, 3 repeats. Drop to 8 features if local is too slow |
 | Sonnet effort | Medium or high, the same in every setup |
 
 ## Risks
@@ -159,7 +253,7 @@ One run per setup is noisy, so treat small differences as a tie. Repeat the clos
 | Risk | What to do |
 |---|---|
 | The model does not fit or is too slow on 6 GB of VRAM | Phase 0 finds out before anything depends on it. Fall back to a smaller model |
-| Local runs take days | Start with a small app and run overnight |
+| Local runs take days, and the repeat set adds more | Measure the speed in phase 0, run overnight, and use fewer features before using fewer repeats |
 | Weak tests let bugs through | Opus lists the edge cases, and the hidden tests catch the rest |
 | Writing specs costs more than writing the code | Track Opus tokens per task and make tasks larger if needed |
 | Pieces pass alone but fail together | Add integration tests for each milestone |
