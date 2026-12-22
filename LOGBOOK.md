@@ -18,12 +18,12 @@ Filled in as each setup finishes.
 
 The same features, built three times by each setup. Differences below roughly 20 to 25 points count as a tie.
 
-| Setup | Hidden tests passed: run 1 | Run 2 | Run 3 | Average | First try | Within three tries | Protected-file violations |
-|---|---|---|---|---|---|---|---|
-| 1. Sonnet, Sonnet-sized tasks | | | | | | | |
-| 2. Sonnet + local, by difficulty | | | | | | | |
-| 3. Local, small tasks | | | | | | | |
-| 4. Local, Sonnet-sized tasks | | | | | | | |
+| Setup | Hidden tests passed: run 1 | Run 2 | Run 3 | Average | Claude cost per finished feature | First try | Within three tries | Protected-file violations |
+|---|---|---|---|---|---|---|---|---|
+| 1. Sonnet, Sonnet-sized tasks | | | | | | | | |
+| 2. Sonnet + local, by difficulty | | | | | | | | |
+| 3. Local, small tasks | | | | | | | | |
+| 4. Local, Sonnet-sized tasks | | | | | | | | |
 
 ### Whole app
 
@@ -36,6 +36,41 @@ The same features, built three times by each setup. Differences below roughly 20
 | Winner with Opus support only | | | | | | | | | |
 
 ## Entries
+
+### 2026-12-22: Choosing the local model and server
+
+**Found**
+- [A report on an RTX 3060 laptop with 6 GB](https://github.com/Niko1221/Strata/issues/9394) and 32 GB RAM: Qwen4-35B-A3B in a 3-bit build ran at about 53 tokens per second in Strata with default settings, up to 89 after tuning, and 32 in llama.cpp. It was used with OpenCode at up to 62,000 tokens of context. One person's report, without a check of code quality.
+- No report was found of Magnitude running this model on a card with 8 GB or less. Its published result is for the 12 GB RTX 3060.
+- Mistral 5 Nano 95B scores higher, but with 32 GB RAM only the 2-bit build fits, and [one test](https://www.pondhouse-data.com/blog/mistral-5-nano-nemochonk-local-benchmark) saw that build repeat itself endlessly.
+- Low effort did as well as high in two very small tests, with about half the thinking tokens in one of them. Another tester saw no difference in tokens between the levels.
+
+**Proposed, not decided**
+- Qwen4-35B-A3B (3-bit) on Strata, used through OpenCode. Magnitude as the fallback.
+
+**Not known yet**
+- How much RAM the RTX 3060 laptop has.
+- How much coding quality the 3-bit build loses.
+
+### 2026-12-22: How other people do this
+
+**Read**
+- [Akita](https://akitaonrails.com/en/2026/12/15/orchestrating-with-claude-gpt-and-delegating-to-qwen-4-35b-is-it-worth-it/): Opus 5.5 gave one suitable task to local Qwen4-35B. Claude cost 38% lower, time 20% longer, code accepted without edits. One run per arm, RTX 5090.
+- [Ibrahim](https://dev.to/eibrahim/can-a-local-model-replace-the-coder-in-my-agentic-pipeline-36-real-ticket-runs-1ale): 36 runs with different coders. Finished tickets: Opus 6 of 6, Gemma 2 of 6, Qwen3-Coder-Next 1 of 6. Cost per finished ticket about $8 with Opus and $22 with Qwen. Part of the local failures came from a wrong context-size setting.
+- [Marco](https://dev.to/marcobblk/local-qwen4-is-not-opus-but-a-hybrid-workflow-turns-a-20-plan-into-a-200-one-1ldp): short local sessions at low effort. In sessions of about 40,000 to 55,000 tokens the model started looping. Claims 65 to 85% savings without showing the calculation.
+- [Víctor](https://victorsb.com/blog/local-27b-model-planning/): the same local Qwen3.8 scored 69 without a plan and 91 with one. One app, scored by AI reviewers.
+- [John](https://johnhringiv.com/claude-vs-local): a local Qwen3.6 repeated one error about 44 times before a person stepped in.
+- [HumanLayer](https://www.zenml.io/llmops-database/evolution-from-rpi-to-crispy-multi-stage-workflow-for-production-coding-agents.md): replaced 1,000-line plans with short outlines and complete slices.
+
+**Decided**
+- Compare setups by Claude cost per finished feature, not per run.
+- Short local sessions, loop detection and a time limit per attempt.
+- Check the context size and compare low and high effort in phase 0.
+- Very small edits are not sent to local in setup 2.
+- Split features into complete slices, with a short outline first.
+
+**Prediction, written before any run**
+- Setup 2 wins. Local did well in these reports with one well-chosen task and badly as the only coder.
 
 ### 2026-12-22: Ideas taken from the ECC repo
 

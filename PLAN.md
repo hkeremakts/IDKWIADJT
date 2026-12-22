@@ -79,6 +79,26 @@ Every task gets at most **three attempts** in every setup.
 - **Setup 2:** if local fails twice, Sonnet makes the third attempt, and this is logged.
 - **Setups 3 and 4:** all three attempts are local. After that the task is marked failed and the run continues. If Opus or Sonnet fixed it, the result would no longer show what local can do. If a failed task blocks others, Opus writes the smallest replacement that unblocks them, and it still counts as failed.
 
+### Rules for local sessions
+
+Local models lose discipline in long sessions, so each attempt is short and has a hard stop:
+
+- **New session for every attempt.** What the model needs is in files (spec, relevant code, last error), not in the chat history.
+- **At most about 40,000 tokens of context.** If a task needs more, it is too big and must be split.
+- **Low reasoning effort** to start with. Phase 0 compares it with high. Qwen4 has low, high and xhigh, but no medium.
+- **Stop at the first green run.** When all checks pass, the attempt is over. No extra polishing.
+- **Stop loops.** The same error twice in a row ends the attempt.
+- **Time limit per attempt,** set in phase 0 from the measured speed.
+
+Sonnet also gets a new session for every task and the same loop rule, so the comparison stays fair.
+
+### How work is split
+
+- **Complete slices.** Each feature goes through all layers (data, logic, interface) and works at the end. Not the whole database first, then all the logic.
+- **Short outline first.** Opus writes at most two pages for a feature, and I read it before any specs are written.
+- **The outline names** the rules that must always hold, what "done" means, and the checks for risky parts.
+- **Setup 2 only:** edits under about 15 lines are not sent to local. Writing the spec costs more than the edit.
+
 ## Checks for every task
 
 ### Protected files
@@ -115,6 +135,7 @@ Automatic checks are always: allowed files only, protected files unchanged, lint
 | Metric | Notes |
 |---|---|
 | Hidden tests passed | Main quality score |
+| **Claude cost per finished feature** | Main cost score, formula below |
 | Passed on the first try | Shows how well the tasks fit the coder |
 | Passed within three tries | Shows whether the setup gets there in the end |
 | Spread between repeats | How much the three runs of the same feature differ |
@@ -148,10 +169,16 @@ $$
 
 Shared work (the architecture, plus the common specs and tests of setups 1 and 4) is added in full to every setup that uses it.
 
+A cheap setup that often fails is not cheap, so setups are compared by the cost of a **finished** feature:
+
+$$
+C_{\text{finished}} = \frac{\text{total Claude cost of the setup}}{\text{number of features that pass all hidden tests}}
+$$
+
 Savings compared with setup 1:
 
 $$
-\text{Saving} = \left( 1 - \frac{C_{\text{run}}}{C_{\text{setup 1}}} \right) \times 100\%
+\text{Saving} = \left( 1 - \frac{C_{\text{finished}}}{C_{\text{finished, setup 1}}} \right) \times 100\%
 $$
 
 Local tokens are logged separately at zero Claude cost. Check that the cost tool does not charge an unknown local model at Claude prices.
@@ -160,9 +187,12 @@ Local tokens are logged separately at zero Claude cost. Check that the cost tool
 
 ### Phase 0: Local model
 
-- [ ] Choose the machine: the RTX 3060 (6 GB) or the PC with 32 GB RAM and Intel graphics
-- [ ] Install the local server and load the model
-- [ ] Measure tokens per second and memory use on that machine
+- [ ] Check how much RAM and free SSD space the RTX 3060 laptop has. The proposed model needs 32 GB RAM and about 30 GB of disk
+- [ ] Install the local server and load the model with default settings first. Tune only if it is too slow
+- [ ] Measure tokens per second and memory use on that machine, with a short prompt and with about 30,000 tokens of code
+- [ ] Check that the coding tool and the server use the **same context size**. If the tool assumes more than the server has, sessions overflow without a clear error
+- [ ] Compare low and high effort on three small tasks: tests passed, tokens used and time. Then fix one setting
+- [ ] Set the time limit per attempt
 - [ ] Connect it to a coding tool and finish one tiny task from start to finish
 
 **Done when:** the local model can edit a file, run a test and fix a failure by itself.
@@ -241,9 +271,9 @@ These numbers are starting values, not measured ones. Adjust them after the firs
 | Decision | Proposal |
 |---|---|
 | Which app to build | 30 to 60 tasks: some CRUD, some glue code, one real algorithm, little UI |
-| Local model | Qwen4-35B-A3B. It has to be tested on my hardware first |
-| Local server | Magnitude, with llama.cpp as the fallback |
-| Coding tool for the local model | Not chosen |
+| Local model | Qwen4-35B-A3B in a 3-bit build (IQ3_XXS), if the laptop has 32 GB RAM. With 64 GB, also test Mistral 5 Nano 95B in 4-bit |
+| Local server | Strata first, because it has been tested on the same 6 GB card. Magnitude as the fallback. My first idea was Magnitude, so this still has to be confirmed |
+| Coding tool for the local model | OpenCode, which was used in the test on the same card |
 | Order of runs | 1, 4, 3, 2 |
 | Size of the repeat set | 10 features, 3 repeats. Drop to 8 features if local is too slow |
 | Sonnet effort | Medium or high, the same in every setup |
@@ -254,6 +284,7 @@ These numbers are starting values, not measured ones. Adjust them after the firs
 |---|---|
 | The model does not fit or is too slow on 6 GB of VRAM | Phase 0 finds out before anything depends on it. Fall back to a smaller model |
 | Local runs take days, and the repeat set adds more | Measure the speed in phase 0, run overnight, and use fewer features before using fewer repeats |
+| The 3-bit build codes worse than the full model | Nobody has measured this for coding yet. If results are weak, run the same tasks on the full model through an API to see whether compression is the cause |
 | Weak tests let bugs through | Opus lists the edge cases, and the hidden tests catch the rest |
 | Writing specs costs more than writing the code | Track Opus tokens per task and make tasks larger if needed |
 | Pieces pass alone but fail together | Add integration tests for each milestone |
