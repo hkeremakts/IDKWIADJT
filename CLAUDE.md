@@ -1,0 +1,11 @@
+# Instructions for Claude in this repo
+
+This repo compares four ways of building the same app with Opus 5.6 and Sonnet 5.6. The best result becomes a product that is sold.
+
+- Read `PLAN.md` and the newest entries of `LOGBOOK.md` before you start.
+- After each work session, add an entry at the top of the entries in `LOGBOOK.md`. Do not rewrite old entries.
+- When a decision changes the plan, update `PLAN.md` in the same commit.
+- Run the tools' own tests after changing anything in `tools/`: `python3 -m unittest discover tests`
+- Once the runs have started, do not change `setups.json`, `checks.json` or `roles/`. It would make the results impossible to compare.
+- Never commit hidden tests, keys, passwords or customer data.
+- App code does not belong here. Every setup works in its own folder outside this repo.

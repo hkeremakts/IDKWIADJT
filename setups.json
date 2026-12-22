@@ -1,0 +1,52 @@
+{
+  "effort": "medium",
+  "max_minutes": 30,
+  "max_usd": 5,
+  "models": {
+    "opus": "claude-opus-5-6",
+    "sonnet": "claude-sonnet-5-6"
+  },
+  "test_commands": [
+    "Bash(python3 -m pytest *)",
+    "Bash(python3 -m ruff *)",
+    "Bash(python3 -m mypy *)"
+  ],
+  "setups": {
+    "1": {
+      "name": "All Opus",
+      "planner": "opus",
+      "spec_writer": "opus",
+      "coder": "opus",
+      "reviewer": "opus",
+      "high_risk_reviewer": "opus",
+      "final_reviewer": "opus"
+    },
+    "2": {
+      "name": "All Sonnet",
+      "planner": "sonnet",
+      "spec_writer": "sonnet",
+      "coder": "sonnet",
+      "reviewer": "sonnet",
+      "high_risk_reviewer": "sonnet",
+      "final_reviewer": "sonnet"
+    },
+    "3": {
+      "name": "Sonnet codes",
+      "planner": "opus",
+      "spec_writer": "opus",
+      "coder": "sonnet",
+      "reviewer": "opus",
+      "high_risk_reviewer": "opus",
+      "final_reviewer": "opus"
+    },
+    "4": {
+      "name": "Opus leads",
+      "planner": "opus",
+      "spec_writer": "sonnet",
+      "coder": "sonnet",
+      "reviewer": "sonnet",
+      "high_risk_reviewer": "opus",
+      "final_reviewer": "opus"
+    }
+  }
+}

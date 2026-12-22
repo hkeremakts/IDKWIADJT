@@ -36,6 +36,27 @@ The same features, built three times by each setup. Differences below roughly 20
 
 ## Entries
 
+### 2026-12-22: The app will be sold
+
+**Decided**
+- The app is not only a test. After comparing the setups, the best result is fixed, finished and sold.
+- The work is done directly on my laptop with Claude Code.
+
+**Changed because of this**
+- New phase 0: choose a product people pay for, and talk to 5 possible buyers first.
+- New phase 5: fix the winner and make it ready to sell.
+- All setups build only the core version. Payments, billing and legal pages are added once, to the winner.
+- The app code gets its own private repo.
+- The course schedule planner is no longer the proposal. It was chosen as a test, not as a product.
+
+**Done**
+- Added `PRODUCT.md`, `README.md`, `CLAUDE.md`, `setups.json`, `checks.json`, the role instructions, the task template and three tools.
+- Tested the tools with a stand-in for Claude Code. They have not run with a real session yet.
+
+**Next**
+- Make this repo private.
+- Choose the product.
+
 ### 2026-12-22: Local model postponed, new setups
 
 **Decided**

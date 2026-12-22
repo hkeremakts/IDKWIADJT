@@ -1,10 +1,12 @@
 # Plan
 
-Compare four ways of splitting coding work between Claude Opus 5.6 and Claude Sonnet 5.6. Each setup builds the same app, and the results decide which workflow gets automated.
+Compare four ways of splitting coding work between Claude Opus 5.6 and Claude Sonnet 5.6. Each setup builds the same app. The best result is then finished and **sold as a product**, and its workflow gets automated.
 
 - **Status:** planning, nothing has been run yet
 - **Last updated:** 2026-12-22
 - **History and results:** [LOGBOOK.md](LOGBOOK.md)
+- **What we sell, and the checklist before the first sale:** [PRODUCT.md](PRODUCT.md)
+- **How to run it on the laptop:** [README.md](README.md)
 
 Running a local model is postponed, see [Later](#later).
 
@@ -13,6 +15,14 @@ Running a local model is postponed, see [Later](#later).
 1. How much quality is lost, and how much is saved, when Sonnet codes instead of Opus?
 2. Does Sonnet need Opus at all, or can it plan and build the app alone?
 3. How much of Opus's support work can Sonnet take over?
+
+## What selling changes
+
+- **The product comes first.** The app is chosen because someone will pay for it, not because it is a good test.
+- **All setups build only the core version:** the smallest version someone would pay for. Payments, billing and legal pages are added once, to the winner.
+- **The test has an end date.** After it, the best setup so far is used, even if some repeats are missing.
+- **The app code stays private,** in its own repo. This repo holds only the method, and it should be private too before product details are written here.
+- **Only parts that may be sold:** the licence of every dependency is checked before it is used.
 
 ## The four setups
 
@@ -31,6 +41,8 @@ What each comparison shows:
 | 3 and 4 | Whether Sonnet can also write the specs and tests and do the reviews |
 | 2 and 4 | What Opus adds by leading |
 | 1 and 2 | The full gap between the two models |
+
+Which model does which job is set in `setups.json`. The instructions for each job are in `roles/` and are the same for both models.
 
 **Separate sessions for separate jobs.** Specs and tests, code, and review are each done in a new session, in every setup. The reviewer sees the spec, the code and the test results, but not the coder's reasoning. In setups 2 and 4 Sonnet still checks work done by Sonnet, so it may miss the same things twice. The hidden tests show whether that happens.
 
@@ -96,7 +108,7 @@ Agents sometimes weaken a check instead of fixing the code. The coder may not ch
 - the list of dependencies and its lock file
 - the check scripts themselves
 
-A script compares these files with the starting commit after every attempt. Any change fails the attempt. The script also fails code that newly switches a check off, for example with `# noqa`, `# type: ignore` or a skipped test. If a task really needs a new dependency or setting, the planner makes that change before the task starts.
+`tools/check.py` compares these files with the starting commit after every attempt. The list is in `checks.json`. Any change fails the attempt. The script also fails code that newly switches a check off, for example with `# noqa`, `# type: ignore` or a skipped test. If a task really needs a new dependency or setting, the planner makes that change before the task starts.
 
 ### Checks matched to risk
 
@@ -167,22 +179,31 @@ $$
 \text{Saving} = \left( 1 - \frac{C_{\text{finished}}}{C_{\text{finished, setup 1}}} \right) \times 100\%
 $$
 
-Check that the cost tool knows the 5.6 prices before the first run.
+`tools/run_role.py` logs every session in `results/sessions.csv`, and `tools/summary.py` adds up the numbers. A session that hits the time limit has no known cost, so note it in the logbook.
 
 ## Steps
 
+### Phase 0: Product and laptop
+
+- [ ] Make this repo private
+- [ ] Choose the product and fill in part 1 of `PRODUCT.md`
+- [ ] Talk to 5 possible buyers
+- [ ] List the 8 to 10 features of the core version
+- [ ] Set the end date of the test
+- [ ] Set up the laptop as described in `README.md` and run the tests of the tools
+
+**Done when:** at least 2 people want to try it or pay for it.
+
 ### Phase 1: Shared material
 
-- [ ] Choose the app
+- [x] Write the instructions for each role, the same text for both models
+- [x] Write the automatic checks, including the protected files, and test them on purpose with bad changes
 - [ ] Write the requirements and the public interface, then freeze them
+- [ ] Create the private app repo with its starting commit
 - [ ] Opus writes the design and task split for setups 1, 3 and 4, then freeze them
-- [ ] Write the hidden acceptance tests and store them outside the repo
-- [ ] Choose the repeat set and make its starting commit
-- [ ] Write the automatic checks, including the protected-files script
-- [ ] Test the checks on purpose: change a test, loosen `pyproject.toml`, add a `# noqa`. Each one must fail
-- [ ] Update the planner manual (`OPUS_PLANNER.md`) to match this plan and add it to the repo
-- [ ] Fix the limits, effort levels and model versions
-- [ ] Write the instructions for each role (planner, spec and test writer, coder, reviewer), the same text for both models
+- [ ] Write the hidden acceptance tests and store them outside both repos
+- [ ] Choose the repeat set
+- [ ] Fix the limits, effort level and model versions in `setups.json`
 
 **Done when:** a new setup can start without any further decisions.
 
@@ -206,7 +227,7 @@ Repeat set, three runs of each:
 - [ ] Setup 4
 - [ ] Setup 2
 
-Then the whole app, once per setup. This shows integration problems and the total cost:
+Then the whole core version, once per setup. This shows integration problems and the total cost:
 
 - [ ] Setup 1
 - [ ] Setup 3
@@ -219,8 +240,24 @@ Then the whole app, once per setup. This shows integration problems and the tota
 
 - [ ] Fill in the results
 - [ ] Pick the cheapest setup whose quality is a tie with the best one
+- [ ] Pick the best **app** to continue with. It does not have to come from the winning setup, because every later change uses the winning setup anyway
+- [ ] Archive the other three
 
-### Phase 5: Improve the winner
+### Phase 5: Fix it and make it ready to sell
+
+Built with the winning setup:
+
+- [ ] Use the whole app myself and write every problem down as a task
+- [ ] Run the hidden tests of all features and fix what fails
+- [ ] Look at how the other three solved the weak parts, and rebuild those parts if theirs is better
+- [ ] Security review by a new Opus session
+- [ ] Add what the test left out: payments, billing, legal pages, help
+- [ ] Let 2 or 3 test users use it for a week, then fix what they found
+- [ ] Finish part 3 of `PRODUCT.md`
+
+**Done when:** every point in part 3 of `PRODUCT.md` is ticked and I approve the release.
+
+### Phase 6: Improve the workflow
 
 Add one change at a time and rerun the repeat set, so it is clear what helped.
 
@@ -248,7 +285,7 @@ Add one change at a time and rerun the repeat set, so it is clear what helped.
 
 These numbers are starting values, not measured ones. Adjust them after the first 20 lessons.
 
-### Phase 6: Automate
+### Phase 7: Automate
 
 - [ ] Write a script that picks the next task, runs it, checks it and asks for a review
 - [ ] Keep two manual approvals: the plan at the start and the release at the end
@@ -257,14 +294,15 @@ These numbers are starting values, not measured ones. Adjust them after the firs
 
 Not part of this test:
 
-- **Local model.** The laptop has an RTX 3060 with 6 GB and 16 GB of RAM, which is too little for a model that codes well. This could change with 32 GB of RAM.
+- **Local model.** The computer with the RTX 3060 has 6 GB of graphics memory and 16 GB of RAM, which is too little for a model that codes well. This could change with 32 GB of RAM.
 - **A much cheaper coder through an API,** such as Claude Haiku 5.5 or Qwen4-35B. It can replace Sonnet as the coder in the winning setup, with the same features and the same hidden tests.
 
 ## Open decisions
 
 | Decision | Proposal |
 |---|---|
-| Which app to build | A course schedule planner in Python: an API and a small command-line tool, no web interface. 30 to 60 tasks |
+| **Which product to build and who buys it** | Open. The course schedule planner was chosen as a good test, not as something to sell |
+| End date of the test | Set it after the trial run |
 | Effort level | Medium for both models. It is their default |
 | Size of the repeat set | 10 features, 3 repeats. Drop to 8 features if the trial run shows it is too expensive |
 | Order of runs | 1, 3, 4, 2 |
@@ -273,6 +311,9 @@ Not part of this test:
 
 | Risk | What to do |
 |---|---|
+| Nobody wants to buy it | Talk to possible buyers in phase 0, before anything is built |
+| The test delays the sale | Set an end date. Use the best setup so far when it is reached |
+| The app passes its tests but is not safe to sell | Phase 5 and part 3 of `PRODUCT.md` come before the first sale, without exceptions |
 | The full test uses too much of the budget or the usage limits | Estimate it from the trial run. Use fewer features before using fewer repeats |
 | The setups are so close that nothing can be concluded | Include hard features. If quality is a tie, the cheaper setup wins |
 | Weak tests let bugs through | List the edge cases first, and let the hidden tests catch the rest |

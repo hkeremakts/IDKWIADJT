@@ -1,0 +1,168 @@
+#!/usr/bin/env python3
+"""Run one role of one setup in a new Claude Code session and log its cost.
+
+Example, from the root of this repo:
+
+    python3 tools/run_role.py --setup 3 --role coder --feature F02 --task T-004 \
+        --workdir ../IDKWIADJT-runs/setup3-run1 --input ../IDKWIADJT-runs/setup3-run1/tasks/T-004.md
+
+The model comes from setups.json. Every session is a row in results/sessions.csv.
+"""
+from __future__ import annotations
+
+import argparse
+import csv
+import json
+import os
+import subprocess
+import sys
+import time
+from datetime import datetime
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+FIELDS = [
+    "time", "setup", "repeat", "feature", "task", "role", "attempt", "model",
+    "effort", "status", "seconds", "turns", "input_tokens", "output_tokens",
+    "cache_write_tokens", "cache_read_tokens", "cost_usd",
+]
+ROLE_FILES = {"high_risk_reviewer": "reviewer"}
+READ_ONLY = {"reviewer", "high_risk_reviewer", "final_reviewer"}
+
+
+def build_command(config: dict, setup: str, role: str) -> tuple[list[str], str]:
+    # "all" is the Opus design that setups 1, 3 and 4 share.
+    setup = "1" if setup == "all" else setup
+    model = config["models"][config["setups"][setup][role]]
+    role_file = ROOT / "roles" / f"{ROLE_FILES.get(role, role)}.md"
+    # Reading inside the work folder needs no rule. Anything outside it is refused.
+    allowed = ["Bash(git diff *)", "Bash(git log *)", "Bash(git status *)"]
+    tools = "Read,Bash" if role in READ_ONLY else "Read,Edit,Write,Bash"
+    if role != "planner":
+        allowed += config["test_commands"]
+    command = [
+        "claude", "-p",
+        "--model", model,
+        "--effort", config["effort"],
+        "--output-format", "json",
+        "--append-system-prompt-file", str(role_file),
+        "--tools", tools,
+        "--permission-mode", "dontAsk" if role in READ_ONLY else "acceptEdits",
+        "--permission-prompts", "none",
+        "--max-budget-usd", str(config["max_usd"]),
+        # Personal settings, plugins and connectors would change the results.
+        "--setting-sources", "project",
+        "--strict-mcp-config",
+        "--disable-slash-commands",
+        "--no-session-persistence",
+        "--allowedTools", *allowed,
+    ]
+    return command, model
+
+
+def rows_from(data: dict, base: dict) -> list[dict]:
+    """One row per model, because Claude Code can use a helper model as well."""
+    rows = []
+    for name, use in (data.get("modelUsage") or {}).items():
+        rows.append({
+            **base,
+            "model": name,
+            "input_tokens": use.get("inputTokens", 0),
+            "output_tokens": use.get("outputTokens", 0),
+            "cache_write_tokens": use.get("cacheCreationInputTokens", 0),
+            "cache_read_tokens": use.get("cacheReadInputTokens", 0),
+            "cost_usd": round(use.get("costUSD", 0), 6),
+        })
+    return rows or [{**base, "cost_usd": round(data.get("total_cost_usd") or 0, 6)}]
+
+
+def append_rows(path: Path, rows: list[dict]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    new = not path.exists() or path.stat().st_size == 0
+    with path.open("a", newline="", encoding="utf-8") as handle:
+        writer = csv.DictWriter(handle, fieldnames=FIELDS, restval="")
+        if new:
+            writer.writeheader()
+        writer.writerows(rows)
+
+
+def main() -> int:
+    config = json.loads((ROOT / "setups.json").read_text(encoding="utf-8"))
+    roles = [key for key in config["setups"]["1"] if key != "name"]
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--setup", required=True, choices=[*sorted(config["setups"]), "all"],
+                        help="setup number, or all for the design shared by setups 1, 3 and 4")
+    parser.add_argument("--role", required=True, choices=roles)
+    parser.add_argument("--workdir", required=True, type=Path, help="clone this setup works in")
+    parser.add_argument("--input", required=True, type=Path, nargs="+", help="files given to the role")
+    parser.add_argument("--feature", default="")
+    parser.add_argument("--task", default="")
+    parser.add_argument("--repeat", type=int, default=1)
+    parser.add_argument("--attempt", type=int, default=1, choices=[1, 2, 3])
+    parser.add_argument("--results", type=Path, default=ROOT / "results")
+    parser.add_argument("--dry-run", action="store_true", help="print the command only")
+    args = parser.parse_args()
+
+    if args.setup == "all" and args.role != "planner":
+        parser.error("--setup all is only for the planner")
+    if not args.workdir.is_dir():
+        parser.error(f"folder not found: {args.workdir}")
+    prompt = "\n\n".join(
+        f"=== {path.name} ===\n{path.read_text(encoding='utf-8')}" for path in args.input
+    )
+    command, model = build_command(config, args.setup, args.role)
+    if args.dry_run:
+        print(" ".join(command))
+        return 0
+
+    started = time.monotonic()
+    base = {
+        "time": datetime.now().astimezone().isoformat(timespec="seconds"), "setup": args.setup,
+        "repeat": args.repeat, "feature": args.feature, "task": args.task,
+        "role": args.role, "attempt": args.attempt, "model": model,
+        "effort": config["effort"],
+    }
+    env = {**os.environ, "CLAUDE_CODE_DISABLE_AUTO_MEMORY": "1"}
+    data: dict = {}
+    try:
+        done = subprocess.run(
+            command, input=prompt, text=True, capture_output=True,
+            cwd=args.workdir, env=env, timeout=config["max_minutes"] * 60, check=False,
+        )
+    except FileNotFoundError:
+        print("Claude Code was not found. Install it and sign in first.", file=sys.stderr)
+        return 2
+    except subprocess.TimeoutExpired:
+        base["status"] = "timeout"
+    else:
+        try:
+            data = json.loads(done.stdout)
+        except json.JSONDecodeError:
+            print(done.stdout[-2000:], done.stderr[-2000:], sep="\n", file=sys.stderr)
+        failed = done.returncode != 0 or not data or data.get("is_error")
+        base["status"] = "error" if failed else "ok"
+
+    base["seconds"] = round(time.monotonic() - started)
+    base["turns"] = data.get("num_turns", "")
+    rows = rows_from(data, base)
+    append_rows(args.results / "sessions.csv", rows)
+
+    label = "-".join(str(part) for part in (
+        f"setup{args.setup}", f"run{args.repeat}", args.feature, args.task, args.role,
+        f"try{args.attempt}") if part)
+    output = args.results / "output" / f"{label}.md"
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_text(data.get("result") or "", encoding="utf-8")
+
+    cost = sum(row.get("cost_usd") or 0 for row in rows)
+    print(f"{base['status']}: {args.role} on {model}, {base['seconds']} s, ${cost:.3f}")
+    print(f"answer: {output}")
+    if base["status"] == "timeout":
+        print("The time limit was reached. The cost of this session is unknown.", file=sys.stderr)
+    if data.get("modelUsage") and not any(model in name for name in data["modelUsage"]):
+        print(f"Warning: {model} was requested but another model answered.", file=sys.stderr)
+    return 0 if base["status"] == "ok" else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

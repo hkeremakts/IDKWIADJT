@@ -1,0 +1,31 @@
+{
+  "protected": [
+    "tests/*",
+    "*/tests/*",
+    "conftest.py",
+    "*/conftest.py",
+    "pyproject.toml",
+    "setup.cfg",
+    "pytest.ini",
+    "ruff.toml",
+    ".ruff.toml",
+    "mypy.ini",
+    "requirements*.txt",
+    "uv.lock",
+    "poetry.lock",
+    ".github/*"
+  ],
+  "switched_off_checks": [
+    "# noqa",
+    "# type: ignore",
+    "# pragma: no cover",
+    "pytest.skip",
+    "pytest.mark.skip",
+    "pytest.mark.xfail"
+  ],
+  "commands": [
+    ["python3", "-m", "ruff", "check", "."],
+    ["python3", "-m", "mypy", "."],
+    ["python3", "-m", "pytest", "-q"]
+  ]
+}
