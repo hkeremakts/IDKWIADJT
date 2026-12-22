@@ -20,22 +20,40 @@ The same features, built three times by each setup. Differences below roughly 20
 
 | Setup | Hidden tests passed: run 1 | Run 2 | Run 3 | Average | Claude cost per finished feature | First try | Within three tries | Protected-file violations |
 |---|---|---|---|---|---|---|---|---|
-| 1. Sonnet, Sonnet-sized tasks | | | | | | | | |
-| 2. Sonnet + local, by difficulty | | | | | | | | |
-| 3. Local, small tasks | | | | | | | | |
-| 4. Local, Sonnet-sized tasks | | | | | | | | |
+| 1. All Opus | | | | | | | | |
+| 2. All Sonnet | | | | | | | | |
+| 3. Sonnet codes | | | | | | | | |
+| 4. Opus leads | | | | | | | | |
 
 ### Whole app
 
 | Setup | Date | Hidden tests passed | First try / within three | Average attempts | Failed or escalated | Opus tokens (in / out) | Sonnet tokens (in / out) | Time | Rating (1-5) |
 |---|---|---|---|---|---|---|---|---|---|
-| 1. Sonnet, Sonnet-sized tasks | | | | | | | | | |
-| 2. Sonnet + local, by difficulty | | | | | | | | | |
-| 3. Local, small tasks | | | | | | | | | |
-| 4. Local, Sonnet-sized tasks | | | | | | | | | |
-| Winner with Opus support only | | | | | | | | | |
+| 1. All Opus | | | | | | | | | |
+| 2. All Sonnet | | | | | | | | | |
+| 3. Sonnet codes | | | | | | | | | |
+| 4. Opus leads | | | | | | | | | |
 
 ## Entries
+
+### 2026-12-22: Local model postponed, new setups
+
+**Decided**
+- No local model for now. The laptop has a 6 GB RTX 3060 and 16 GB of RAM. The earlier proposal needed 32 GB of RAM.
+- Use Claude Opus 5.6 and Claude Sonnet 5.6. New setups: all Opus, all Sonnet, Sonnet codes, Opus leads.
+
+**Changed because of this**
+- The entries below describe the older setups with a local model. The setup numbers have a new meaning from here on.
+- The old prediction that setup 2 wins no longer applies.
+- Removed: rules for local sessions, routing by difficulty and the local setup phase.
+- Kept: hidden tests, protected files, checks matched to risk, repeat runs and cost per finished feature.
+- Added: a small trial run before the real runs, to estimate the total cost.
+
+**Found**
+- Prices per million tokens (input / output): Opus 5.6 $4 / $20, Sonnet 5.6 $2 / $10. The same as the 5.5 versions.
+
+**Next**
+- Choose the app.
 
 ### 2026-12-22: Choosing the local model and server
 
@@ -140,10 +158,9 @@ The same features, built three times by each setup. Differences below roughly 20
 ```markdown
 ### YYYY-MM-DD: Setup N finished
 
-**Setup:** coder, task style
-**Versions:** Opus, Sonnet, local model and quantization, server, coding tool
-**Machine:**
-**Settings:** attempts allowed, effort levels
+**Setup:** number and name
+**Versions:** exact model names, Claude Code version
+**Settings:** attempts allowed, effort level
 **Commit:**
 
 **Result:** hidden tests passed, failed or escalated tasks, total time
