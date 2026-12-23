@@ -407,5 +407,8 @@ Prints a plan that delivers all boxes without breaking a rule, in as few steps a
 - Worlds have up to 20 x 20 tiles, 5 robots and 10 boxes. Every world in the hidden tests has a solution.
 - It has 60 seconds per world on the test laptop. After that the world counts as not solved.
 - The plan does not have to be the best possible one, and it can differ between runs.
+- The number of processor cores and the way the hidden tests are run are not specified. The planner may use several processes, but it must also give a good plan with only one.
+- The command may use most of the 60 seconds, as long as it always answers before they are over.
+- The planner may decide `error: no-plan` at any time within the 60 seconds, for example at once if a box cannot be delivered even on an empty grid.
 
 **Score:** the number of steps until the run ends, added up over all worlds. The hidden tests check every plan with their own copy of the rules. The feature counts as finished when every world is solved within its step limit. The limits are fixed and not shown to the setups. A planner that moves only one robot at a time will not stay within them.

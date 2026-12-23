@@ -1,1 +1,2 @@
 time,setup,repeat,feature,task,role,attempt,model,effort,status,seconds,turns,input_tokens,output_tokens,cache_write_tokens,cache_read_tokens,cost_usd
+2026-12-23T23:33:22+03:00,all,1,F5,,planner,1,claude-opus-5-6,medium,ok,350,21,12,40355,61365,173236,1.332715

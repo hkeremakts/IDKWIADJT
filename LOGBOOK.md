@@ -34,6 +34,16 @@ Copied from `python3 tools/summary.py`. Unfinished means stopped by the time lim
 
 ## Entries
 
+### 2026-12-24: Outline of F5 approved
+
+**Done**
+- Opus designed F5 for setups 1, 3 and 4: five tasks, four high risk and one medium, 350 seconds, $1.33.
+- I approved the outline without changes. It was renamed from `F5-route-planner.md` to `F5.md`, also where the tasks mention it.
+
+**Decided**
+- Three answers for F5, in `TEST_PRODUCT.md` section 10 and `answers/F5.md`. They follow the defaults of the planner. How the hidden tests are run stays unspecified, so that no setup learns anything about them.
+
+
 ### 2026-12-23: Main test started
 
 **Decided**
