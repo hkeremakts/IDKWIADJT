@@ -34,6 +34,13 @@ Copied from `python3 tools/summary.py`. Unfinished means stopped by the time lim
 
 ## Entries
 
+### 2026-12-23: Start file
+
+**Added**
+- `START.md`: Claude Code finds the two folders, creates a venv next to this repo, checks everything and then starts the trial run.
+- A small real session as a check, because the setups must get the same venv. It has not been run yet.
+
+
 ### 2026-12-23: Starting code, hidden tests and runbook
 
 **Added**

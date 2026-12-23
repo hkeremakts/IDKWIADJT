@@ -5,6 +5,7 @@ Which mix of Claude Opus 5.6 and Claude Sonnet 5.6 builds the best app for the m
 | File | What it is for |
 |---|---|
 | [PLAN.md](PLAN.md) | The setups, the rules and the steps |
+| [START.md](START.md) | Sets up the laptop, then starts the tests |
 | [RUNBOOK.md](RUNBOOK.md) | How to run the tests, step by step |
 | [LOGBOOK.md](LOGBOOK.md) | What was done, decided and learned |
 | [TEST_PRODUCT.md](TEST_PRODUCT.md) | Rulebook of the test product, the same for all setups |
@@ -23,29 +24,20 @@ claudeapps/
 ├── IDKWIADJT/            this repo
 ├── IDKWIADJT-app/        frozen starting code of the test product
 ├── IDKWIADJT-hidden/     hidden tests, never shown to a setup
+├── IDKWIADJT-venv/       Python tools for all setups, created by START.md
 └── IDKWIADJT-runs/
     ├── design/F3/        the design that setups 1, 3 and 4 share
     ├── setup1-run1-F3/   a fresh clone of the app for every feature build
     └── ...
 ```
 
-## Set up the laptop once
+## Start
 
-Needs Git, Python 3.9 or newer, and Claude Code 2.1.259 or newer, signed in.
+Needs Git, Python 3.9 or newer, and Claude Code 2.1.259 or newer, signed in. Put `IDKWIADJT-app.zip` and `IDKWIADJT-hidden.zip` next to this repo or leave them in Downloads. Then open Claude Code in this folder and say:
 
-```bash
-claude --version
-python3 --version
-python3 -m unittest discover tests
-```
+> Follow START.md
 
-The app also needs `pytest`, `ruff` and `mypy`:
-
-```bash
-python3 -m pip install pytest ruff mypy
-```
-
-Then unpack `IDKWIADJT-app.zip` and `IDKWIADJT-hidden.zip` next to this repo.
+It creates the venv, checks everything and starts the trial run.
 
 ## Usage limits
 
@@ -68,7 +60,7 @@ With `--wait` it waits for the 5-hour limit by itself. It never waits for the we
 
 ## Run the tests
 
-[RUNBOOK.md](RUNBOOK.md) has every step. Open Claude Code in this folder and tell it: "Follow RUNBOOK.md and start with the trial run."
+[RUNBOOK.md](RUNBOOK.md) has every step.
 
 `python3 tools/summary.py` prints the results so far: one table per setup, and the tokens per setup and model. For the trial, use `python3 tools/summary.py --results results/trial`.
 

@@ -7,6 +7,7 @@ How to run the tests on the laptop. Written for Claude Code in this folder. Comm
 ## Always
 
 - Start every session of a setup with `tools/run_role.py`. A session can take 30 minutes, so run it in the background and wait for it to end.
+- Start every command with `source ../IDKWIADJT-venv/bin/activate`. [START.md](START.md) creates this venv.
 - One session at a time.
 - Variables such as `$RUN` are lost between commands. Set them again each time.
 - Exit code 3 means a usage limit is reached. See [When a limit is reached](#when-a-limit-is-reached).
