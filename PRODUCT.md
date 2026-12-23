@@ -1,6 +1,6 @@
 # Product
 
-What we sell, to whom, and what must be true before the first sale. Fill in part 1 before any design work starts.
+The product we **sell**, to whom, and what must be true before the first sale. The robot warehouse simulator in `PLAN.md` is only for the test and is not described here. Fill in part 1 in phase 5, before any design work on this product starts.
 
 > **This repo is public.** Make it private before writing prices, customers or product ideas here.
 
@@ -27,13 +27,13 @@ If nobody wants it, change the idea now. It is much cheaper than after building 
 
 ## 2. Core version
 
-The smallest version someone would pay for. The winning setup builds exactly this. The test uses 5 of its features.
+The smallest version someone would pay for. The winning setup builds exactly this.
 
 - **Must have (8 to 10 features):**
 - **Not in the core version:**
 - **Public interface** (screens, commands, endpoints, data formats):
 
-Payments, customer accounts for billing, and legal pages are not part of the test. They are added after the core version works.
+Payments, customer accounts for billing, and legal pages are added after the core version works.
 
 ## 3. Before the first sale
 

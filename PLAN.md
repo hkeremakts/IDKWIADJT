@@ -1,6 +1,6 @@
 # Plan
 
-Compare four ways of splitting coding work between Claude Opus 5.6 and Claude Sonnet 5.6. Each setup builds the same few features of a product. The winning setup then builds the real product, which is finished and **sold**, and its workflow gets automated.
+Compare four ways of splitting coding work between Claude Opus 5.6 and Claude Sonnet 5.6. Each setup builds the same few features of a **test product**, which exists only for the comparison. The winning setup then builds a different product, which is **sold**, and its workflow gets automated.
 
 - **Status:** planning, nothing has been run yet
 - **Last updated:** 2026-12-23
@@ -16,13 +16,41 @@ Running a local model is postponed, see [Later](#later).
 2. Does Sonnet need Opus at all, or can it plan and build the app alone?
 3. How much of Opus's support work can Sonnet take over?
 
-## What selling changes
+## Two separate products
 
-- **The product comes first.** The app is chosen because someone will pay for it, not because it is a good test.
-- **The test is small.** Each setup builds a few features. Only the winning setup builds the core version, the smallest version someone would pay for.
-- **The test has an end date.** After it, the best setup so far is used, even if some repeats are missing.
-- **The app code stays private,** in its own repo. This repo holds only the method, and it should be private too before product details are written here.
-- **Only parts that may be sold:** the licence of every dependency is checked before it is used.
+| | Test product | Product to sell |
+|---|---|---|
+| Purpose | Show the differences between the setups | Earn money |
+| What it is | Robot warehouse simulator | Not chosen yet, see [PRODUCT.md](PRODUCT.md) |
+| Built by | All four setups, a few features each | The winning setup only |
+| When | Now | From phase 5 |
+| Afterwards | Archived | Fixed, finished and sold |
+
+**The test has an end date.** After it, the best setup so far is used, even if some runs are missing.
+
+## The test product
+
+A simulator for robots that move boxes on a grid. The rules are invented, so the models cannot know them from training. It has no graphical interface, and a script can check every result.
+
+Example rules, the full list is written in phase 1:
+
+- A robot carrying a box cannot turn left.
+- A floor tile breaks after the third robot crosses it.
+- Two robots next to each other share battery power.
+
+| Part | Level | Feature | What it shows |
+|---|---|---|---|
+| Trial | Easy | Read a warehouse map and report every mistake in it | Care with details |
+| Trial | Hard | A small command language for robots, with loops and conditions | Complex logic |
+| Test | Easy | A report of moves, battery use and broken tiles | Following a spec exactly |
+| Test | Medium | Saved warehouses with users, permissions and undo | Normal app work, closest to a product that is sold |
+| Test | Hard | Plan routes for several robots without crashes, in as few steps as possible | Deep reasoning, measured with a score |
+
+**The frozen starting code** already contains the grid, the robots and the basic moves with all rules. This way each feature can be built without the others.
+
+**Score of the route planner:** the hidden tests run it on a fixed set of warehouses. A plan that breaks a rule or does not finish in time fails that warehouse. For the rest, the number of steps is added up, and fewer is better. The feature counts as finished when it solves every warehouse within a step limit that is fixed before the first run.
+
+**Limit of this test:** the winner is proven more on puzzles than on real apps. The first two or three features of the product to sell are therefore checked closely before the setup is trusted.
 
 ## The four setups
 
@@ -71,7 +99,7 @@ Sonnet costs half as much per token, but it can use more tokens or more attempts
 
 ### Test features
 
-- Choose 3 features of the product: **one easy, one medium and one hard**. The 2 trial features are different ones.
+- The 3 test features and the 2 trial features are listed under [The test product](#the-test-product).
 - Each feature can be built alone from the same frozen starting commit and has its own hidden tests.
 - Each setup builds every feature **twice**, always in new sessions and a fresh clone.
 - Results are compared per feature, not per task.
@@ -80,7 +108,12 @@ $$
 \underbrace{4 \times 2}_{\text{trial}} + \underbrace{4 \times 3 \times 2}_{\text{main test}} = 32 \text{ feature builds}
 $$
 
-**How to read the result:** 6 results per setup only show big differences. A setup counts as better when it finishes at least **3 more** of its 6 features than another. Anything closer is a tie, and the cheaper setup wins. This is a practical rule, not a statistical proof.
+**How to read the result:** 6 results per setup only show big differences. A setup counts as better when it finishes at least **3 more** of its 6 features than another. Anything closer is a tie. A tie is decided in this order:
+
+1. The route planner needs at least 10% fewer steps on average.
+2. Otherwise, the lower cost per finished feature.
+
+These cutoffs are practical rules, not a statistical proof. They are fixed before the first run.
 
 **Time:** a rough guess of 5 to 11 hours of Claude working time, at 10 to 20 minutes per feature. Waiting for usage limits and manual steps come on top. The trial replaces this guess with measured numbers.
 
@@ -189,26 +222,23 @@ $$
 
 ## Steps
 
-### Phase 0: Product and laptop
+### Phase 0: Laptop
 
-- [ ] Make this repo private
-- [ ] Choose the product and fill in part 1 of `PRODUCT.md`
-- [ ] Talk to 5 possible buyers
-- [ ] List the 8 to 10 features of the core version
-- [ ] Set the end date of the test
 - [ ] Set up the laptop as described in `README.md` and run the tests of the tools
+- [x] Choose the test product
+- [ ] Set the end date of the test
 
-**Done when:** at least 2 people want to try it or pay for it.
+**Done when:** Claude Code is signed in and the tests of the tools pass.
 
 ### Phase 1: Shared material
 
 - [x] Write the instructions for each role, the same text for both models
 - [x] Write the automatic checks, including the protected files, and test them on purpose with bad changes
-- [ ] Write the requirements and the public interface, then freeze them
-- [ ] Create the private app repo with its starting commit
+- [ ] Write all rules of the warehouse, the requirements of the 5 features and the public interface, then freeze them
+- [ ] Build the starting code of the simulator in its own repo and freeze the commit
 - [ ] Opus writes the design and task split for setups 1, 3 and 4, then freeze them
 - [ ] Write the hidden acceptance tests and store them outside both repos
-- [ ] Choose the 2 trial features and the 3 test features
+- [ ] Choose the warehouses and the step limits for scoring the route planner
 - [ ] Fix the limits, effort level and model versions in `setups.json`
 
 **Done when:** a new setup can start without any further decisions.
@@ -240,14 +270,28 @@ Three features, each built twice:
 ### Phase 4: Choose the setup
 
 - [ ] Fill in the results
-- [ ] Apply the 3-of-6 rule. In a tie, take the setup with the lowest cost per finished feature
-- [ ] Keep the best version of each test feature for the real product
+- [ ] Apply the 3-of-6 rule, then the rules for a tie
+- [ ] Archive the test product
 
-### Phase 5: Build the product and make it ready to sell
+### Phase 5: Choose the product to sell
+
+This can start earlier, next to the test.
+
+- [ ] Make this repo private before writing product details in it
+- [ ] Fill in part 1 of `PRODUCT.md`
+- [ ] Talk to 5 possible buyers
+- [ ] List the 8 to 10 features of the core version
+
+**Done when:** at least 2 people want to try it or pay for it.
+
+### Phase 6: Build the product and make it ready to sell
 
 Built with the winning setup:
 
-- [ ] Build the whole core version, one feature at a time
+- [ ] Create a private repo for its code
+- [ ] Only use dependencies whose licence allows selling the product
+- [ ] Build the first 2 or 3 features and check them closely. If they are weak, reconsider the setup
+- [ ] Build the rest of the core version, one feature at a time
 - [ ] Use the whole app myself and write every problem down as a task
 - [ ] Run the hidden tests of all features and fix what fails
 - [ ] Security review by a new Opus session
@@ -257,7 +301,7 @@ Built with the winning setup:
 
 **Done when:** every point in part 3 of `PRODUCT.md` is ticked and I approve the release.
 
-### Phase 6: Improve the workflow
+### Phase 7: Improve the workflow
 
 Add one change at a time and rerun the test features, so it is clear what helped.
 
@@ -285,7 +329,7 @@ Add one change at a time and rerun the test features, so it is clear what helped
 
 These numbers are starting values, not measured ones. Adjust them after the first 20 lessons.
 
-### Phase 7: Automate
+### Phase 8: Automate
 
 - [ ] Write a script that picks the next task, runs it, checks it and asks for a review
 - [ ] Keep two manual approvals: the plan at the start and the release at the end
@@ -301,7 +345,8 @@ Not part of this test:
 
 | Decision | Proposal |
 |---|---|
-| **Which product to build and who buys it** | Open. The course schedule planner was chosen as a good test, not as something to sell |
+| Which product to sell and who buys it | Open, decided in phase 5 |
+| Language of the test product | Python, because the checks are already set up for it |
 | End date of the test | Set it after the trial run |
 | Effort level | Medium for both models. It is their default |
 | Order of runs | 1, 3, 4, 2 |
@@ -310,11 +355,12 @@ Not part of this test:
 
 | Risk | What to do |
 |---|---|
-| Nobody wants to buy it | Talk to possible buyers in phase 0, before anything is built |
+| Nobody wants to buy it | Talk to possible buyers in phase 5, before the product is built |
 | The test delays the sale | Set an end date. Use the best setup so far when it is reached |
-| The app passes its tests but is not safe to sell | Phase 5 and part 3 of `PRODUCT.md` come before the first sale, without exceptions |
+| The app passes its tests but is not safe to sell | Phase 6 and part 3 of `PRODUCT.md` come before the first sale, without exceptions |
 | The full test uses too much of the budget or the usage limits | Estimate it from the trial run. Drop a setup that clearly fails the trial |
-| The setups are so close that nothing can be concluded | Expected with only 6 results per setup. A tie goes to the cheaper setup |
+| The setup that wins on the test product is weak on a normal app | The medium feature is ordinary app work. Check the first features of the real product closely |
+| The setups are so close that nothing can be concluded | Expected with only 6 results per setup. Use the rules for a tie |
 | Weak tests let bugs through | List the edge cases first, and let the hidden tests catch the rest |
 | Writing specs costs more than writing the code | Track the tokens for specs per task and make tasks larger if needed |
 | Pieces pass alone but fail together | The test does not show this, because no setup builds a whole app. Add integration tests for each milestone of the real product |

@@ -1,6 +1,6 @@
 # IDKWIADJT
 
-Which mix of Claude Opus 5.6 and Claude Sonnet 5.6 builds the best app for the money? Four setups build the same few features. The winner builds the product that is sold.
+Which mix of Claude Opus 5.6 and Claude Sonnet 5.6 builds the best app for the money? Four setups build the same few features of a test product, a robot warehouse simulator. The winner then builds a different product that is sold.
 
 | File | What it is for |
 |---|---|
@@ -19,7 +19,7 @@ Which mix of Claude Opus 5.6 and Claude Sonnet 5.6 builds the best app for the m
 ```
 claudeapps/
 ├── IDKWIADJT/            this repo
-├── IDKWIADJT-app/        frozen starting point of the app (private repo)
+├── IDKWIADJT-app/        frozen starting code of the test product
 ├── IDKWIADJT-hidden/     hidden tests, never shown to a setup
 └── IDKWIADJT-runs/
     ├── setup1-run1/      a fresh clone of the app for every run

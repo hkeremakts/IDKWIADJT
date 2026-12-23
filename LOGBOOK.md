@@ -16,16 +16,32 @@ Filled in as each setup finishes.
 
 ### Main test
 
-Three features, each built twice by each setup. A setup counts as better when it finishes at least 3 more of its 6 features. Anything closer is a tie.
+Three features, each built twice by each setup. A setup counts as better when it finishes at least 3 more of its 6 features. Anything closer is a tie, see the rules in `PLAN.md`.
 
-| Setup | Features finished: run 1 (of 3) | Run 2 (of 3) | Total (of 6) | Claude cost per finished feature | First try | Within three tries | Protected-file violations | Time | Rating (1-5) |
-|---|---|---|---|---|---|---|---|---|---|
-| 1. All Opus | | | | | | | | | |
-| 2. All Sonnet | | | | | | | | | |
-| 3. Sonnet codes | | | | | | | | | |
-| 4. Opus leads | | | | | | | | | |
+| Setup | Features finished: run 1 (of 3) | Run 2 (of 3) | Total (of 6) | Claude cost per finished feature | First try | Within three tries | Protected-file violations | Route planner: average steps | Time | Rating (1-5) |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 1. All Opus | | | | | | | | | | |
+| 2. All Sonnet | | | | | | | | | | |
+| 3. Sonnet codes | | | | | | | | | | |
+| 4. Opus leads | | | | | | | | | | |
 
 ## Entries
+
+### 2026-12-23: Separate test product
+
+**Decided**
+- The test product and the product to sell are two different things. The test product does not have to be useful.
+- Test product: a robot warehouse simulator with invented rules, so the models cannot rely on what they already know.
+- The product to sell is chosen in its own later phase. The test no longer waits for it.
+
+**Added**
+- A score for the route planner. It decides ties before cost does, if one setup needs at least 10% fewer steps.
+
+**Downside**
+- The winner is proven more on puzzles than on real apps. The first features of the real product get a closer check.
+
+**Next**
+- Write the full rules of the warehouse and the requirements of the 5 features.
 
 ### 2026-12-23: Smaller test
 

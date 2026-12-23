@@ -1,6 +1,6 @@
 # Instructions for Claude in this repo
 
-This repo compares four ways of building the same features with Opus 5.6 and Sonnet 5.6. The winning setup then builds a product that is sold.
+This repo compares four ways of building the same features with Opus 5.6 and Sonnet 5.6. The features belong to a test product, a robot warehouse simulator. The winning setup then builds a different product that is sold.
 
 - Read `PLAN.md` and the newest entries of `LOGBOOK.md` before you start.
 - After each work session, add an entry at the top of the entries in `LOGBOOK.md`. Do not rewrite old entries.
