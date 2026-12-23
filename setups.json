@@ -2,6 +2,12 @@
   "effort": "medium",
   "max_minutes": 30,
   "max_usd": 5,
+  "usage_limits": {
+    "five_hour_percent": 70,
+    "weekly_percent": 75,
+    "start_reserve_percent": 5,
+    "check_seconds": 60
+  },
   "models": {
     "opus": "claude-opus-5-6",
     "sonnet": "claude-sonnet-5-6"

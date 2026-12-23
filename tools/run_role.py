@@ -23,6 +23,8 @@ import time
 from datetime import datetime
 from pathlib import Path
 
+from usage_limit import UsageUnknown, clean_env, describe, reached, read_usage, wait_until_free
+
 ROOT = Path(__file__).resolve().parent.parent
 FIELDS = [
     "time", "setup", "repeat", "feature", "task", "role", "attempt", "model",
@@ -130,11 +132,11 @@ def stop(process: subprocess.Popen) -> None:
 
 
 def run_session(command: list[str], prompt: str, workdir: Path, minutes: float,
-                usage: Usage) -> tuple[str, dict]:
+                usage: Usage, limits: dict) -> tuple[str, dict]:
     """Run one session. Returns its status and the final result message."""
-    env = {**os.environ, "CLAUDE_CODE_DISABLE_AUTO_MEMORY": "1"}
+    env = {**clean_env(), "CLAUDE_CODE_DISABLE_AUTO_MEMORY": "1"}
     result: dict = {}
-    timed_out = threading.Event()
+    timed_out, limit_hit, finished = threading.Event(), threading.Event(), threading.Event()
     with tempfile.TemporaryFile("w+", encoding="utf-8") as stdin, \
             tempfile.TemporaryFile("w+", encoding="utf-8") as stderr:
         stdin.write(prompt)
@@ -147,8 +149,30 @@ def run_session(command: list[str], prompt: str, workdir: Path, minutes: float,
             timed_out.set()
             stop(process)
 
+        def watch_limits() -> None:
+            """Stop the session when it reaches a limit of the plan."""
+            unknown = 0
+            while not finished.wait(limits["check_seconds"]):
+                try:
+                    now = read_usage()
+                    unknown = 0
+                except UsageUnknown:
+                    unknown += 1
+                    if unknown < 5:
+                        continue
+                    print("The usage could not be read 5 times in a row.", file=sys.stderr)
+                else:
+                    if not reached(now, limits):
+                        continue
+                    print(describe(now, limits), file=sys.stderr)
+                if not finished.is_set():
+                    limit_hit.set()
+                    stop(process)
+                return
+
         timer = threading.Timer(minutes * 60, out_of_time)
         timer.start()
+        threading.Thread(target=watch_limits, daemon=True).start()
         try:
             assert process.stdout is not None
             for line in process.stdout:
@@ -166,7 +190,10 @@ def run_session(command: list[str], prompt: str, workdir: Path, minutes: float,
             process.wait()
             return "stopped", {}
         finally:
+            finished.set()
             timer.cancel()
+        if limit_hit.is_set() and not result:
+            return "limit", {}
         if timed_out.is_set():
             return "timeout", {}
         if process.returncode != 0 or not result or result.get("is_error"):
@@ -201,6 +228,8 @@ def main() -> int:
     parser.add_argument("--attempt", type=int, default=1, choices=[1, 2, 3])
     parser.add_argument("--results", type=Path, default=ROOT / "results")
     parser.add_argument("--max-minutes", type=float, help="instead of the limit in setups.json")
+    parser.add_argument("--wait", action="store_true",
+                        help="wait for the 5-hour limit to reset instead of stopping")
     parser.add_argument("--dry-run", action="store_true", help="print the command only")
     args = parser.parse_args()
 
@@ -216,6 +245,14 @@ def main() -> int:
         print(" ".join(command))
         return 0
 
+    limits = config["usage_limits"]
+    try:
+        if not wait_until_free(limits, args.wait):
+            return 3
+    except UsageUnknown as error:
+        print(f"Usage unknown: {error}. The session is not started.", file=sys.stderr)
+        return 2
+
     started = time.monotonic()
     base = {
         "time": datetime.now().astimezone().isoformat(timespec="seconds"), "setup": args.setup,
@@ -226,7 +263,8 @@ def main() -> int:
     usage = Usage(config["prices_per_million"])
     minutes = args.max_minutes or config["max_minutes"]
     try:
-        base["status"], data = run_session(command, prompt, args.workdir, minutes, usage)
+        base["status"], data = run_session(command, prompt, args.workdir, minutes, usage,
+                                           limits)
     except FileNotFoundError:
         print("Claude Code was not found. Install it and sign in first.", file=sys.stderr)
         return 2
@@ -247,6 +285,10 @@ def main() -> int:
     cost = sum(row.get("cost_usd") or 0 for row in rows)
     print(f"{base['status']}: {args.role} on {model}, {base['seconds']} s, ${cost:.3f}")
     print(f"answer: {output}")
+    if base["status"] == "limit":
+        print("Stopped to keep the rest of your plan free. This is not a failed attempt. Undo its "
+              "changes and run the same attempt again later.", file=sys.stderr)
+        return 3
     if base["status"] in ("timeout", "stopped"):
         print("The session did not finish. Its tokens are counted up to that point.", file=sys.stderr)
     if data.get("modelUsage") and not any(model in name for name in data["modelUsage"]):

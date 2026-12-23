@@ -34,6 +34,20 @@ Copied from `python3 tools/summary.py`. Unfinished means stopped by the time lim
 
 ## Entries
 
+### 2026-12-23: Usage limits
+
+**Decided**
+- The tests may use my Claude plan only up to 70% of the 5-hour limit and 75% of the weekly limit. The rest stays free for other work.
+- The percentages count everything on the account, because Claude does not show the share of the tests alone.
+
+**Added**
+- `tools/usage_limit.py` reads the usage with Claude Code's own `/usage` command, which uses no tokens. `tools/run_role.py` checks it before a session and every minute during one.
+- Sessions stopped this way are logged with the status `limit`. They are not a failed attempt and are left out of the summary.
+
+**Not tested yet**
+- Reading the usage on my laptop with my own account. Some versions of Claude Code did not show the percentages in this mode. In that case no session starts, and `python3 tools/usage_limit.py` says so.
+
+
 ### 2026-12-23: Rulebook draft and token counting
 
 **Done**

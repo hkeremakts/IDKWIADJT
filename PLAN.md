@@ -137,6 +137,24 @@ These cutoffs are practical rules, not a statistical proof. They are fixed befor
 - **Short outline first.** At most two pages for a feature. I read it before any specs are written.
 - **The outline names** the rules that must always hold, what "done" means, and the checks for risky parts.
 
+### Usage limits of my plan
+
+The tests may only use part of my Claude plan, so I can work on other things at the same time.
+
+| Limit | Tests stop at | Always left for me |
+|---|---|---|
+| 5-hour limit | 70% | 30% |
+| Weekly limit | 75% | 25% |
+
+- **The percentages count everything on my account,** not only the tests. If I use a lot myself, the tests stop earlier.
+- A new session only starts when both limits are at least 5 points away. During a session the usage is checked every minute, and the session is stopped at the limit. It can go slightly over between two checks.
+- If the usage cannot be read, no session starts.
+- 5-hour limit reached: wait for the reset. Weekly limit reached: stop until the week resets.
+- A session stopped this way is **not a failed attempt**. Its changes are undone and the same attempt runs again. Its tokens are logged, but `tools/summary.py` leaves them out, because the setup is not to blame.
+- Extra paid usage stays switched off in the Claude settings.
+
+The numbers are in `setups.json`, and `tools/run_role.py` enforces them.
+
 ## Checks for every task
 
 ### Protected files
@@ -360,7 +378,7 @@ Not part of this test:
 | Nobody wants to buy it | Talk to possible buyers in phase 5, before the product is built |
 | The test delays the sale | Set an end date. Use the best setup so far when it is reached |
 | The app passes its tests but is not safe to sell | Phase 6 and part 3 of `PRODUCT.md` come before the first sale, without exceptions |
-| The full test uses too much of the budget or the usage limits | Estimate it from the trial run. Drop a setup that clearly fails the trial |
+| The full test uses too much of the budget or the usage limits | The tests stop at 70% of the 5-hour and 75% of the weekly limit. Estimate the rest from the trial run. Drop a setup that clearly fails the trial |
 | The setup that wins on the test product is weak on a normal app | The medium feature is ordinary app work. Check the first features of the real product closely |
 | The setups are so close that nothing can be concluded | Expected with only 6 results per setup. Use the rules for a tie |
 | Weak tests let bugs through | List the edge cases first, and let the hidden tests catch the rest |

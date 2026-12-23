@@ -23,13 +23,18 @@ def read(path: Path) -> list[dict]:
         return list(csv.DictReader(handle))
 
 
+def counted(sessions: list[dict]) -> list[dict]:
+    """Leave out sessions that were stopped to save the plan. The setup is not to blame."""
+    return [row for row in sessions if row.get("status") != "limit"]
+
+
 def percent(part: float, whole: float) -> str:
     return f"{100 * part / whole:.0f}%" if whole else "-"
 
 
 def summarize(sessions: list[dict], features: list[dict], names: dict) -> list[str]:
     cost: dict = defaultdict(float)
-    for row in sessions:
+    for row in counted(sessions):
         # Rows of the shared design use "all". It is added to setups 1, 3 and 4.
         for setup in ("1", "3", "4") if row["setup"] == "all" else (row["setup"],):
             cost[setup] += float(row["cost_usd"] or 0)
@@ -55,7 +60,7 @@ def summarize(sessions: list[dict], features: list[dict], names: dict) -> list[s
 def token_table(sessions: list[dict], names: dict) -> list[str]:
     keys = ("input_tokens", "output_tokens", "cache_write_tokens", "cache_read_tokens")
     totals: dict = defaultdict(lambda: defaultdict(float))
-    for row in sessions:
+    for row in counted(sessions):
         for setup in ("1", "3", "4") if row["setup"] == "all" else (row["setup"],):
             group = (setup, row["model"])
             for key in (*keys, "cost_usd"):

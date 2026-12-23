@@ -39,6 +39,25 @@ python3 -m unittest discover tests
 
 The app also needs `pytest`, `ruff` and `mypy` if it is written in Python. For another language, change the commands in `checks.json` and `setups.json`.
 
+## Usage limits
+
+The tests stop at 70% of the 5-hour limit and 75% of the weekly limit, so the rest of the plan stays free. This counts everything on the account. See where you are, without using tokens:
+
+```bash
+python3 tools/usage_limit.py
+```
+
+This must show two percentages before the first run. `run_role.py` does the same check before and during every session:
+
+| Exit code | Meaning | What to do |
+|---|---|---|
+| 0 | Session finished | Continue |
+| 1 | Session failed or ran out of time | Counts as an attempt |
+| 2 | Usage could not be read, or a wrong option | Fix it. Nothing was started |
+| 3 | Limit reached | Not an attempt. Undo the changes of this session and run the same command again after the reset |
+
+With `--wait` it waits for the 5-hour limit by itself. It never waits for the weekly limit.
+
 ## One task, step by step
 
 Run these from the root of this repo. The example is setup 3, first run.
