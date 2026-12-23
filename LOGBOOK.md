@@ -34,6 +34,21 @@ Copied from `python3 tools/summary.py`. Unfinished means stopped by the time lim
 
 ## Entries
 
+### 2026-12-23: F1 with three setups, outlines of F1 and F2 approved
+
+**Done**
+- Trial, F1: setups 1, 3 and 4 pass all 24 hidden tests. Every task was accepted at the first attempt.
+- Cost of F1 with the shared design: setup 1 $3.89, setup 3 $4.06, setup 4 $2.70. One easy feature, so this does not show which setup is better.
+- Setup 2 designed F1 as one task, Opus designed F2 as three tasks. I approved both outlines without changes.
+
+**Decided**
+- All defaults of the two planners are accepted: four more answers for F1 and six for F2. They are in `TEST_PRODUCT.md` sections 6 and 7 and in `answers/`.
+- The finished F1 builds stay as they are. The shared F1 design already followed the four new answers.
+
+**Noted**
+- F2 was designed before setup 2 had built F1, to use the time while the outlines were read. Nothing in F2 was built before the approval.
+
+
 ### 2026-12-23: Answers for F1
 
 **Done**

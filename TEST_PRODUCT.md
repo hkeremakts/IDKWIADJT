@@ -198,6 +198,9 @@ One line of output for each: `line N: CODE`, sorted by line, then by code. The s
 - A grid without an `end` and without any row with characters, for example `grid:` as the last line, gives only `grid-empty`.
 - `grid: abc` is an `unknown-line`. `missing-grid` is also reported if there is no real `grid:` line.
 - A byte order mark or bytes that are not UTF-8 get no special treatment. Bad bytes become U+FFFD, and the normal rules then apply. There is never a traceback.
+- Tabs are not spaces: they do not separate parts and are not removed at the end of a line. Lines end with `\n`, `\r\n` or `\r`, and no other character.
+- An indented line such as `  robot: ...` or `  ; note` is an `unknown-line`.
+- Overlaps are also reported for positions that are not on floor or outside the grid.
 
 Example:
 
@@ -295,6 +298,15 @@ Only one is printed, as `line N: CODE`, with exit code 1. Nothing is run.
 | `too-deep` | More than 50 calls are open inside each other |
 
 - If a step 501 would be needed, the run stops after 500 steps with step 501, the reason `too-long` and the first robot in id order that still has an action.
+
+### Answers to questions
+
+- If a name is on a later line than its `robot`, `routine` or `call`, a mistake is reported at the line of the name.
+- Words of the language cannot be robot ids either. `robot wait { }` is `syntax`, even if the world has a robot with that id.
+- A tab does not separate words. Outside a comment it is `syntax`.
+- If one robot still has an action after 500 steps and another is `stuck` or `too-deep`, then `stuck` or `too-deep` is reported, whatever the id order.
+- A `call` that is both decision 1001 and open call 51 is `stuck`.
+- A block can be empty, as in `while carrying { }`.
 
 ## 8. F3 Report: `report WORLD PLAN`
 
