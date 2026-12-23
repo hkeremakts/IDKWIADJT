@@ -34,6 +34,18 @@ Copied from `python3 tools/summary.py`. Unfinished means stopped by the time lim
 
 ## Entries
 
+### 2026-12-23: Main test started
+
+**Decided**
+- Go on with the main test, with all four setups.
+- The time limit stays at 45 minutes per session. The longest session of the trial took 5 minutes, but F5 may need much longer, and a limit that is too short would fail a setup for being slow.
+- New order: F5 first, then F3 and F4, one feature at a time with all setups. The trial was too easy to separate the setups, F5 is the most likely to do it, and the weekly limit can interrupt the test. Decided before any run of the main test.
+
+**Next**
+- Opus designs F5 for setups 1, 3 and 4.
+- The end date of the test is still open.
+
+
 ### 2026-12-23: Trial finished
 
 **Result**

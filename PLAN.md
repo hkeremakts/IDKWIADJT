@@ -2,7 +2,7 @@
 
 Compare four ways of splitting coding work between Claude Opus 5.6 and Claude Sonnet 5.6. Each setup builds the same few features of a **test product**, which exists only for the comparison. The winning setup then builds a different product, which is **sold**, and its workflow gets automated.
 
-- **Status:** trial run in progress
+- **Status:** trial finished, main test in progress
 - **Last updated:** 2026-12-23
 - **History and results:** [LOGBOOK.md](LOGBOOK.md)
 - **What we sell, and the checklist before the first sale:** [PRODUCT.md](PRODUCT.md)
@@ -130,7 +130,7 @@ These cutoffs are practical rules, not a statistical proof. They are fixed befor
 - **New session for every task and every attempt.** What the coder needs is in files (spec, relevant code, last error), not in the chat history.
 - **Stop at the first green run.** When all checks pass, the attempt is over.
 - **Stop loops.** The same error twice in a row ends the attempt.
-- **Time limit per session:** 45 minutes in the trial, a guess on purpose on the long side. The final limit is set after the trial from the measured times and is the same for all setups. A coder that runs out of time has used one attempt. Its code stays for the next one.
+- **Time limit per session:** 45 minutes, in the trial and in the main test, the same for all setups. The longest session of the trial took 5 minutes, but the route planner may need much longer. A coder that runs out of time has used one attempt. Its code stays for the next one.
 - **Other roles that run out of time** are started once more. If that fails too, I decide.
 
 ### How work is split
@@ -267,12 +267,12 @@ $$
 
 ### Phase 2: Trial run
 
-- [ ] Build **one** easy and **one** hard feature once with every setup
+- [x] Build **one** easy and **one** hard feature once with every setup
 - [ ] Fix problems in the checks, the instructions and the logging
-- [ ] Log these sessions separately with `--results results/trial`
-- [ ] Drop a setup that clearly fails both features
-- [ ] Use the measured tokens, time and share of the usage limit to estimate the main test
-- [ ] Set the time limit per session for the main test from the measured times
+- [x] Log these sessions separately with `--results results/trial`
+- [x] Drop a setup that clearly fails both features. None did
+- [x] Use the measured tokens, time and share of the usage limit to estimate the main test: about 36 points of the weekly limit, more if the features are harder
+- [x] Set the time limit per session for the main test from the measured times: it stays at 45 minutes
 
 These results do not count. The two features are not part of the main test.
 
@@ -280,7 +280,7 @@ These results do not count. The two features are not part of the main test.
 
 ### Phase 3: Main test
 
-Three features, each built twice:
+Three features, each built twice. One feature at a time with all setups, and the route planner (F5) first: it is the most likely to show a difference, and the weekly limit can interrupt the test.
 
 - [ ] Setup 1
 - [ ] Setup 3
@@ -371,7 +371,7 @@ Not part of this test:
 | Language of the test product | Python, because the checks are already set up for it |
 | End date of the test | Set it after the trial run |
 | Effort level | Medium for both models. It is their default |
-| Order of runs | 1, 3, 4, 2 |
+| Order of runs | Decided: F5, F3, F4, each with setups 1, 3, 4, 2. Then everything again as repeat 2 |
 
 ## Risks
 

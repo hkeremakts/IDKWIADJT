@@ -31,7 +31,7 @@ Write the output of `claude --version` and the date in `LOGBOOK.md`. From now on
 
 1. **Trial:** F1, then F2, once with every setup. Add `--results results/trial` to every `run_role.py` command.
 2. **Stop.** Show the user `python3 tools/summary.py --results results/trial` and how much of the weekly limit the trial used. Also show the longest session of each role and every `timeout` from `results/trial/sessions.csv`. The user sets the time limit for the main test and decides whether to go on.
-3. **Main test:** F3, F4, F5 with setup 1, then 3, then 4, then 2. Then everything again as repeat 2.
+3. **Main test:** F5 with setup 1, then 3, then 4, then 2. Then F3 and F4 in the same way. Then everything again as repeat 2.
 
 ## 1. Design a feature
 
