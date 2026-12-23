@@ -130,7 +130,8 @@ These cutoffs are practical rules, not a statistical proof. They are fixed befor
 - **New session for every task and every attempt.** What the coder needs is in files (spec, relevant code, last error), not in the chat history.
 - **Stop at the first green run.** When all checks pass, the attempt is over.
 - **Stop loops.** The same error twice in a row ends the attempt.
-- **Time limit per attempt,** set after the trial run.
+- **Time limit per session:** 45 minutes in the trial, a guess on purpose on the long side. The final limit is set after the trial from the measured times and is the same for all setups. A coder that runs out of time has used one attempt. Its code stays for the next one.
+- **Other roles that run out of time** are started once more. If that fails too, I decide.
 
 ### How work is split
 
@@ -271,7 +272,7 @@ $$
 - [ ] Log these sessions separately with `--results results/trial`
 - [ ] Drop a setup that clearly fails both features
 - [ ] Use the measured tokens, time and share of the usage limit to estimate the main test
-- [ ] Set the time limit per attempt
+- [ ] Set the time limit per session for the main test from the measured times
 
 These results do not count. The two features are not part of the main test.
 

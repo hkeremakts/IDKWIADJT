@@ -6,7 +6,7 @@ How to run the tests on the laptop. Written for Claude Code in this folder. Comm
 
 ## Always
 
-- Start every session of a setup with `tools/run_role.py`. A session can take 30 minutes, so run it in the background and wait for it to end.
+- Start every session of a setup with `tools/run_role.py`. A session can take 45 minutes, so run it in the background and wait for it to end.
 - Start every command with `source ../IDKWIADJT-venv/bin/activate`. [START.md](START.md) creates this venv.
 - One session at a time.
 - Variables such as `$RUN` are lost between commands. Set them again each time.
@@ -25,12 +25,12 @@ cd ../IDKWIADJT-app && python3 -m pytest -q && python3 -m ruff check . && python
 
 The app must have one commit, `d20bc48`, and no changes. If anything here fails, stop and tell the user.
 
-Write the output of `claude --version` and the date in `LOGBOOK.md`. From now on `setups.json`, `checks.json`, `roles/` and `TEST_PRODUCT.md` stay as they are.
+Write the output of `claude --version` and the date in `LOGBOOK.md`. From now on `setups.json`, `checks.json`, `roles/` and `TEST_PRODUCT.md` stay as they are. The only exception is `max_minutes`, which the user may change once between the trial and the main test.
 
 ## Order
 
 1. **Trial:** F1, then F2, once with every setup. Add `--results results/trial` to every `run_role.py` command.
-2. **Stop.** Show the user `python3 tools/summary.py --results results/trial` and how much of the weekly limit the trial used. The user decides whether to go on.
+2. **Stop.** Show the user `python3 tools/summary.py --results results/trial` and how much of the weekly limit the trial used. Also show the longest session of each role and every `timeout` from `results/trial/sessions.csv`. The user sets the time limit for the main test and decides whether to go on.
 3. **Main test:** F3, F4, F5 with setup 1, then 3, then 4, then 2. Then everything again as repeat 2.
 
 ## 1. Design a feature
@@ -87,6 +87,7 @@ python3 tools/run_role.py --setup $S --repeat $N --role reviewer --feature $F --
 - **Checks fail, the coder session fails, or the review says REVISE:** go back to step b with the next `--attempt` number and add the output of the checks or the review as a second input file. The old code stays. `BASE` stays the same.
 - **After three failed attempts** the task is marked failed. Continue as described under "Attempts" in `PLAN.md`.
 - **A spec session that stops because of a contradiction:** ask the user.
+- **A planner, spec writer or reviewer that does not finish** (exit code 1, for example out of time): this is not a failed attempt of the coder. Undo its changes as in step 1 of [When a limit is reached](#when-a-limit-is-reached), for the design in its own folder, and run the same command once more. If it fails again, stop and ask the user. Both sessions stay in the log and count toward the cost of the setup.
 
 When all tasks are done, run the final review once. It is logged but nothing is fixed afterwards:
 

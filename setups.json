@@ -1,6 +1,6 @@
 {
   "effort": "medium",
-  "max_minutes": 30,
+  "max_minutes": 45,
   "max_usd": 5,
   "usage_limits": {
     "five_hour_percent": 70,

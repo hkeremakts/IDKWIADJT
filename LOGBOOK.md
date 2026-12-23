@@ -34,6 +34,14 @@ Copied from `python3 tools/summary.py`. Unfinished means stopped by the time lim
 
 ## Entries
 
+### 2026-12-23: Time limit
+
+**Decided**
+- The time limit per session goes from 30 to 45 minutes. 30 was a guess, and a limit that is too short would fail a setup for being slow and not for bad code.
+- The final limit for the main test is set after the trial, from the measured times.
+- A planner, spec writer or reviewer that does not finish is started once more. Before, the runbook only had a rule for the coder.
+
+
 ### 2026-12-23: Start file
 
 **Added**
