@@ -34,6 +34,44 @@ Copied from `python3 tools/summary.py`. Unfinished means stopped by the time lim
 
 ## Entries
 
+### 2026-12-23: Trial finished
+
+**Result**
+- All four setups finished F1 and F2: 24 of 24 and 27 of 27 hidden tests. All tasks were accepted at the first attempt, without a protected-file violation.
+- These results do not count for the comparison.
+
+| Setup | Features finished | First try | Within three | Total cost | Cost per finished feature |
+|---|---|---|---|---|---|
+| 1. All Opus | 2 of 2 | 100% | 100% | $11.01 | $5.50 |
+| 2. All Sonnet | 2 of 2 | 100% | 100% | $4.66 | $2.33 |
+| 3. Sonnet codes | 2 of 2 | 100% | 100% | $10.14 | $5.07 |
+| 4. Opus leads | 2 of 2 | 100% | 100% | $6.98 | $3.49 |
+
+| Setup | Model | Sessions | Unfinished | Input | Output | Cache write | Cache read | Cost |
+|---|---|---|---|---|---|---|---|---|
+| 1. All Opus | claude-opus-5-6 | 19 | 0 | 184 | 224,757 | 751,633 | 2,480,973 | $11.01 |
+| 2. All Sonnet | claude-sonnet-5-6 | 16 | 0 | 186 | 164,993 | 692,081 | 2,453,571 | $4.66 |
+| 3. Sonnet codes | claude-opus-5-6 | 14 | 0 | 144 | 179,916 | 629,877 | 2,349,378 | $9.11 |
+| 3. Sonnet codes | claude-sonnet-5-6 | 5 | 0 | 68 | 39,342 | 142,898 | 693,168 | $1.03 |
+| 4. Opus leads | claude-opus-5-6 | 9 | 0 | 58 | 55,983 | 282,258 | 595,357 | $3.50 |
+| 4. Opus leads | claude-sonnet-5-6 | 10 | 0 | 156 | 143,094 | 453,974 | 2,334,878 | $3.48 |
+
+**Measured**
+- 69 sessions, all `ok`, no `timeout`. Together 95 minutes and $29.68, calculated from tokens.
+- Longest session of each role: spec writer 290 s, planner 209 s, coder 80 s, final reviewer 77 s, high-risk reviewer 32 s. The normal reviewer was never used, because every task was high risk.
+- The weekly limit went from 33% to 45%. This includes everything else on the account.
+- One pause for the 5-hour limit. No session had to be stopped.
+
+**Problems**
+- The trial did not separate the setups on quality. If the main test does the same, cost or the route planner decides.
+- The final review of setup 2 for F2 says NOT READY: many `repeat 0 { }` blocks can make a small program run for minutes. The hidden tests do not cover this. The other setups were not checked for it.
+- Setup 2 did not add `map` or `script` to the README in either feature.
+- Nothing was tested on Python 3.9, which the app promises. The venv has 3.15.2.
+
+**Next**
+- I set the time limit for the main test and decide whether to go on.
+
+
 ### 2026-12-23: F1 finished, F2 finished by three setups
 
 **Done**

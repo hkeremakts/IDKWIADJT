@@ -6,3 +6,4 @@ setup,repeat,feature,hidden_passed,hidden_total,tasks,passed_first_try,passed_wi
 1,1,F2,27,27,3,3,3,,
 3,1,F2,27,27,3,3,3,,
 4,1,F2,27,27,3,3,3,,
+2,1,F2,27,27,3,3,3,,Final review: NOT READY (repeat 0 blocks can make a small program very slow)

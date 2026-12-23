@@ -58,3 +58,13 @@ time,setup,repeat,feature,task,role,attempt,model,effort,status,seconds,turns,in
 2026-12-23T19:14:57+03:00,4,1,F2,T-003,high_risk_reviewer,1,claude-opus-5-6,medium,ok,15,4,4,1660,13795,17179,0.147012
 2026-12-23T19:15:13+03:00,4,1,F2,,final_reviewer,1,claude-opus-5-6,medium,ok,44,10,8,3349,63456,190285,0.612717
 2026-12-23T19:16:08+03:00,2,1,F2,,planner,1,claude-sonnet-5-6,medium,ok,100,14,10,16750,41189,69135,0.33919
+2026-12-23T20:57:40+03:00,2,1,F2,T-001,spec_writer,1,claude-sonnet-5-6,medium,ok,116,15,18,17456,49382,277356,0.39986
+2026-12-23T20:59:42+03:00,2,1,F2,T-001,coder,1,claude-sonnet-5-6,medium,ok,53,16,14,7813,25978,143545,0.196425
+2026-12-23T23:21:49+03:00,2,1,F2,T-001,high_risk_reviewer,1,claude-sonnet-5-6,medium,ok,15,3,6,1692,31385,29367,0.145409
+2026-12-23T23:22:05+03:00,2,1,F2,T-002,spec_writer,1,claude-sonnet-5-6,medium,ok,166,11,14,26642,59478,239734,0.528333
+2026-12-23T23:24:58+03:00,2,1,F2,T-002,coder,1,claude-sonnet-5-6,medium,ok,54,15,14,7432,39181,172823,0.248354
+2026-12-23T23:26:02+03:00,2,1,F2,T-002,high_risk_reviewer,1,claude-sonnet-5-6,medium,ok,24,7,6,3097,33626,31669,0.168653
+2026-12-23T23:26:27+03:00,2,1,F2,T-003,spec_writer,1,claude-sonnet-5-6,medium,ok,129,19,24,17348,63622,464647,0.474481
+2026-12-23T23:28:42+03:00,2,1,F2,T-003,coder,1,claude-sonnet-5-6,medium,ok,63,22,12,6409,40999,148279,0.242938
+2026-12-23T23:29:59+03:00,2,1,F2,T-003,high_risk_reviewer,1,claude-sonnet-5-6,medium,ok,15,6,6,1933,41633,28461,0.18872
+2026-12-23T23:30:16+03:00,2,1,F2,,final_reviewer,1,claude-sonnet-5-6,medium,ok,77,10,12,10071,70951,305777,0.415116
