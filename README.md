@@ -1,6 +1,6 @@
 # IDKWIADJT
 
-Which mix of Claude Opus 5.6 and Claude Sonnet 5.6 builds the best app for the money? Four setups build the same app. The best one is finished and sold.
+Which mix of Claude Opus 5.6 and Claude Sonnet 5.6 builds the best app for the money? Four setups build the same few features. The winner builds the product that is sold.
 
 | File | What it is for |
 |---|---|
@@ -77,5 +77,7 @@ python3 tools/summary.py
 ```
 
 Run the design that setups 1, 3 and 4 share once, with `--setup all --role planner`. Its cost is then added to all three setups.
+
+For the trial run, add `--results results/trial` to every command, so it is not counted in the main test.
 
 `--dry-run` prints the command without starting a session. Costs are estimates by Claude Code, not a bill.

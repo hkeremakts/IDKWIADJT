@@ -23,17 +23,17 @@ What we sell, to whom, and what must be true before the first sale. Fill in part
 - [ ] At least 2 of them agree to try it, or to pay for it
 - [ ] Write what they said here
 
-If nobody wants it, change the idea now. It is much cheaper than after building it four times.
+If nobody wants it, change the idea now. It is much cheaper than after building it.
 
 ## 2. Core version
 
-The smallest version someone would pay for. All four setups build exactly this, and nothing more.
+The smallest version someone would pay for. The winning setup builds exactly this. The test uses 5 of its features.
 
 - **Must have (8 to 10 features):**
 - **Not in the core version:**
 - **Public interface** (screens, commands, endpoints, data formats):
 
-Payments, customer accounts for billing, and legal pages are not part of the test. They are added once, to the winner.
+Payments, customer accounts for billing, and legal pages are not part of the test. They are added after the core version works.
 
 ## 3. Before the first sale
 

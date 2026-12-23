@@ -14,20 +14,11 @@ What was done, decided and learned, newest entry first. The plan is in [PLAN.md]
 
 Filled in as each setup finishes.
 
-### Repeat set
+### Main test
 
-The same features, built three times by each setup. Differences below roughly 20 to 25 points count as a tie.
+Three features, each built twice by each setup. A setup counts as better when it finishes at least 3 more of its 6 features. Anything closer is a tie.
 
-| Setup | Hidden tests passed: run 1 | Run 2 | Run 3 | Average | Claude cost per finished feature | First try | Within three tries | Protected-file violations |
-|---|---|---|---|---|---|---|---|---|
-| 1. All Opus | | | | | | | | |
-| 2. All Sonnet | | | | | | | | |
-| 3. Sonnet codes | | | | | | | | |
-| 4. Opus leads | | | | | | | | |
-
-### Whole app
-
-| Setup | Date | Hidden tests passed | First try / within three | Average attempts | Failed or escalated | Opus tokens (in / out) | Sonnet tokens (in / out) | Time | Rating (1-5) |
+| Setup | Features finished: run 1 (of 3) | Run 2 (of 3) | Total (of 6) | Claude cost per finished feature | First try | Within three tries | Protected-file violations | Time | Rating (1-5) |
 |---|---|---|---|---|---|---|---|---|---|
 | 1. All Opus | | | | | | | | | |
 | 2. All Sonnet | | | | | | | | | |
@@ -35,6 +26,26 @@ The same features, built three times by each setup. Differences below roughly 20
 | 4. Opus leads | | | | | | | | | |
 
 ## Entries
+
+### 2026-12-23: Smaller test
+
+**Decided**
+- The test is 32 feature builds instead of about 120: a trial with 2 features, then 3 other features built twice by each setup.
+- Only the winning setup builds the whole core version. Before, all four did.
+- Use my Claude subscription, not an API key.
+
+**Why**
+- The app will be sold, so the usage limits are better spent on the real product.
+
+**Downside**
+- 6 results per setup only show big differences, and the test no longer shows how a setup handles a whole app.
+
+**Estimate, not measured**
+- 5 to 11 hours of Claude working time, plus waiting for usage limits.
+
+**Next**
+- Make this repo private.
+- Choose the product.
 
 ### 2026-12-22: The app will be sold
 

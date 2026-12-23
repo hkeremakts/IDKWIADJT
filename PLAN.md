@@ -1,9 +1,9 @@
 # Plan
 
-Compare four ways of splitting coding work between Claude Opus 5.6 and Claude Sonnet 5.6. Each setup builds the same app. The best result is then finished and **sold as a product**, and its workflow gets automated.
+Compare four ways of splitting coding work between Claude Opus 5.6 and Claude Sonnet 5.6. Each setup builds the same few features of a product. The winning setup then builds the real product, which is finished and **sold**, and its workflow gets automated.
 
 - **Status:** planning, nothing has been run yet
-- **Last updated:** 2026-12-22
+- **Last updated:** 2026-12-23
 - **History and results:** [LOGBOOK.md](LOGBOOK.md)
 - **What we sell, and the checklist before the first sale:** [PRODUCT.md](PRODUCT.md)
 - **How to run it on the laptop:** [README.md](README.md)
@@ -19,7 +19,7 @@ Running a local model is postponed, see [Later](#later).
 ## What selling changes
 
 - **The product comes first.** The app is chosen because someone will pay for it, not because it is a good test.
-- **All setups build only the core version:** the smallest version someone would pay for. Payments, billing and legal pages are added once, to the winner.
+- **The test is small.** Each setup builds a few features. Only the winning setup builds the core version, the smallest version someone would pay for.
 - **The test has an end date.** After it, the best setup so far is used, even if some repeats are missing.
 - **The app code stays private,** in its own repo. This repo holds only the method, and it should be private too before product details are written here.
 - **Only parts that may be sold:** the licence of every dependency is checked before it is used.
@@ -66,17 +66,23 @@ Sonnet costs half as much per token, but it can use more tokens or more attempts
 5. **No shared lessons.** Every setup starts with empty lessons. The learning loop is tested separately, later.
 6. **Same limits everywhere:** retries, effort level and model versions. Write them down before the first run and do not change them midway.
 7. **Log everything**, including failed and abandoned attempts.
-8. **Repeat runs.** Every setup builds the same small set of features three times, see [Repeat set](#repeat-set). One run cannot show small differences.
+8. **Repeat runs.** Every setup builds the same three features twice, see [Test features](#test-features).
 9. **Same extras everywhere.** An improvement such as a cleanup pass or an add-on is either in all four setups or in none.
 
-### Repeat set
+### Test features
 
-- Choose 8 to 10 features of the app: some easy, some medium, some hard.
+- Choose 3 features of the product: **one easy, one medium and one hard**. The 2 trial features are different ones.
 - Each feature can be built alone from the same frozen starting commit and has its own hidden tests.
-- Each setup builds every feature **three times**, always in new sessions and a fresh clone.
+- Each setup builds every feature **twice**, always in new sessions and a fresh clone.
 - Results are compared per feature, not per task.
 
-With 10 features and 3 repeats there are 30 results per setup. That is still a small sample: differences below roughly **20 to 25 percentage points** can be luck and count as a tie.
+$$
+\underbrace{4 \times 2}_{\text{trial}} + \underbrace{4 \times 3 \times 2}_{\text{main test}} = 32 \text{ feature builds}
+$$
+
+**How to read the result:** 6 results per setup only show big differences. A setup counts as better when it finishes at least **3 more** of its 6 features than another. Anything closer is a tie, and the cheaper setup wins. This is a practical rule, not a statistical proof.
+
+**Time:** a rough guess of 5 to 11 hours of Claude working time, at 10 to 20 minutes per feature. Waiting for usage limits and manual steps come on top. The trial replaces this guess with measured numbers.
 
 ### Attempts
 
@@ -136,7 +142,7 @@ Automatic checks are always: allowed files only, protected files unchanged, lint
 | **Claude cost per finished feature** | Main cost score, formula below |
 | Passed on the first try | Shows how well the tasks fit the coder |
 | Passed within three tries | Shows whether the setup gets there in the end |
-| Spread between repeats | How much the three runs of the same feature differ |
+| Spread between repeats | How much the two runs of the same feature differ |
 | Average attempts per task | |
 | Failed or escalated tasks | |
 | Protected-file violations | How often the coder tried to change a check |
@@ -202,7 +208,7 @@ $$
 - [ ] Create the private app repo with its starting commit
 - [ ] Opus writes the design and task split for setups 1, 3 and 4, then freeze them
 - [ ] Write the hidden acceptance tests and store them outside both repos
-- [ ] Choose the repeat set
+- [ ] Choose the 2 trial features and the 3 test features
 - [ ] Fix the limits, effort level and model versions in `setups.json`
 
 **Done when:** a new setup can start without any further decisions.
@@ -211,45 +217,39 @@ $$
 
 - [ ] Build **one** easy and **one** hard feature once with every setup
 - [ ] Fix problems in the checks, the instructions and the logging
-- [ ] Use the measured tokens and time to estimate the full test, then decide between 8 and 10 features
+- [ ] Log these sessions separately with `--results results/trial`
+- [ ] Drop a setup that clearly fails both features
+- [ ] Use the measured tokens, time and share of the usage limit to estimate the main test
 - [ ] Set the time limit per attempt
 
-These results do not count. The two features are not part of the repeat set.
+These results do not count. The two features are not part of the main test.
 
 **Done when:** a full run needs no manual help and every number in the results table is logged.
 
-### Phase 3: Runs
+### Phase 3: Main test
 
-Repeat set, three runs of each:
-
-- [ ] Setup 1
-- [ ] Setup 3
-- [ ] Setup 4
-- [ ] Setup 2
-
-Then the whole core version, once per setup. This shows integration problems and the total cost:
+Three features, each built twice:
 
 - [ ] Setup 1
 - [ ] Setup 3
 - [ ] Setup 4
 - [ ] Setup 2
 
-**Done when:** all four have a row in both results tables in the logbook.
+**Done when:** every setup has a row in the results table in the logbook.
 
-### Phase 4: Compare
+### Phase 4: Choose the setup
 
 - [ ] Fill in the results
-- [ ] Pick the cheapest setup whose quality is a tie with the best one
-- [ ] Pick the best **app** to continue with. It does not have to come from the winning setup, because every later change uses the winning setup anyway
-- [ ] Archive the other three
+- [ ] Apply the 3-of-6 rule. In a tie, take the setup with the lowest cost per finished feature
+- [ ] Keep the best version of each test feature for the real product
 
-### Phase 5: Fix it and make it ready to sell
+### Phase 5: Build the product and make it ready to sell
 
 Built with the winning setup:
 
+- [ ] Build the whole core version, one feature at a time
 - [ ] Use the whole app myself and write every problem down as a task
 - [ ] Run the hidden tests of all features and fix what fails
-- [ ] Look at how the other three solved the weak parts, and rebuild those parts if theirs is better
 - [ ] Security review by a new Opus session
 - [ ] Add what the test left out: payments, billing, legal pages, help
 - [ ] Let 2 or 3 test users use it for a week, then fix what they found
@@ -259,7 +259,7 @@ Built with the winning setup:
 
 ### Phase 6: Improve the workflow
 
-Add one change at a time and rerun the repeat set, so it is clear what helped.
+Add one change at a time and rerun the test features, so it is clear what helped.
 
 - [ ] Turn on the learning loop: record failures, turn repeated ones into lessons, use them in new specs
 - [ ] Give every lesson a confidence score, see below
@@ -304,7 +304,6 @@ Not part of this test:
 | **Which product to build and who buys it** | Open. The course schedule planner was chosen as a good test, not as something to sell |
 | End date of the test | Set it after the trial run |
 | Effort level | Medium for both models. It is their default |
-| Size of the repeat set | 10 features, 3 repeats. Drop to 8 features if the trial run shows it is too expensive |
 | Order of runs | 1, 3, 4, 2 |
 
 ## Risks
@@ -314,9 +313,9 @@ Not part of this test:
 | Nobody wants to buy it | Talk to possible buyers in phase 0, before anything is built |
 | The test delays the sale | Set an end date. Use the best setup so far when it is reached |
 | The app passes its tests but is not safe to sell | Phase 5 and part 3 of `PRODUCT.md` come before the first sale, without exceptions |
-| The full test uses too much of the budget or the usage limits | Estimate it from the trial run. Use fewer features before using fewer repeats |
-| The setups are so close that nothing can be concluded | Include hard features. If quality is a tie, the cheaper setup wins |
+| The full test uses too much of the budget or the usage limits | Estimate it from the trial run. Drop a setup that clearly fails the trial |
+| The setups are so close that nothing can be concluded | Expected with only 6 results per setup. A tie goes to the cheaper setup |
 | Weak tests let bugs through | List the edge cases first, and let the hidden tests catch the rest |
 | Writing specs costs more than writing the code | Track the tokens for specs per task and make tasks larger if needed |
-| Pieces pass alone but fail together | Add integration tests for each milestone |
+| Pieces pass alone but fail together | The test does not show this, because no setup builds a whole app. Add integration tests for each milestone of the real product |
 | A model is updated during the test | Use the exact model names and write them in the logbook for every run |
