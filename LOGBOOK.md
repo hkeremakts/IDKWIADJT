@@ -34,6 +34,34 @@ Copied from `python3 tools/summary.py`. Unfinished means stopped by the time lim
 
 ## Entries
 
+### 2026-12-23: Starting code, hidden tests and runbook
+
+**Added**
+- Starting code in its own repo, frozen at commit `d20bc48`: the command `run` with all rules of a step, and 34 tests.
+- Hidden tests in a separate folder that is never pushed: F1 24, F2 27, F3 13, F4 23 and F5 12 tests. A feature is finished when all of them pass.
+- `RUNBOOK.md`, the steps for Claude Code on the laptop.
+
+**Checked**
+- The starting code and a second, separately written simulator gave the same result in 8,000 random runs.
+- All five features can be built: a private version passes every hidden test.
+- 29 mistakes were planted in private versions of F1 to F4. The hidden tests found 27. Two tests were made stricter, and both missed ones are now found.
+- Every warehouse of the route planner has a known solution. The step limits are 1.5 times the best known result, and 2 times for the two hardest warehouses. A planner that moves one robot at a time stays above the limit in most of the larger ones or finds nothing.
+- The whole runbook was rehearsed for one feature with a stand-in for Claude.
+
+**Changed in the rulebook**
+- Four unclear points: files always exist, rows of a grid are not other lines, when `stuck` counts, and what a command prints after waiting 10 seconds.
+
+**Changed for all setups, before any run**
+- They may run the app itself with `python3 -m warehouse`.
+- The spec writer also runs the linter on its tests, because the coder may not fix them.
+
+**Not tested yet**
+- A real session with my subscription, and anything on macOS. The trial run is the first time for both.
+
+**Next**
+- Set up the laptop, then the trial run.
+
+
 ### 2026-12-23: Usage limits
 
 **Decided**

@@ -12,6 +12,7 @@ The feature outline and one task file.
    - one test for each edge case
    - one test for each error, including its message
 3. Run the tests. They must fail because the code is missing, not because of a mistake in the test.
+4. Run the linter on your test files and fix what it finds. The coder may not change tests, so a mistake there can never be fixed later.
 
 ## Rules
 - Test what the user of the code can see, not how the code works inside.

@@ -2,7 +2,7 @@
 
 Robots carry boxes to their targets on a grid. This file is the complete rulebook and the only source for all four setups. It is not a product to sell, see [PLAN.md](PLAN.md).
 
-- **Status:** draft. It is frozen before the first run and not changed afterwards.
+- **Status:** ready. It is frozen when the first run starts and not changed afterwards.
 - **If something is unclear,** the setup writes the question down and does not guess. The answer is added here for all setups.
 
 ## 1. General
@@ -13,7 +13,7 @@ Robots carry boxes to their targets on a grid. This file is the complete ruleboo
 - Exit code 0: it worked. Exit code 1: the input breaks a rule described here. Exit code 2: the command was typed wrongly, and the output is free to choose.
 - Errors described here are also printed to standard output, exactly as written.
 - "In id order" means sorted as plain text, so `r10` comes before `r2`.
-- World files are always valid. Only map files (F1), programs (F2) and plan files can contain mistakes.
+- Every file named in a command exists. World files are always valid. Only map files (F1), programs (F2) and plan files can contain mistakes.
 
 | Command | Feature | Part |
 |---|---|---|
@@ -175,7 +175,7 @@ One line of output for each: `line N: CODE`, sorted by line, then by code. The s
 
 | Code | When |
 |---|---|
-| `missing-name`, `missing-grid`, `missing-robot` | Line 0. There is no such line at all, not even a wrong one |
+| `missing-name`, `missing-grid`, `missing-robot` | Line 0. There is no such line at all, not even a wrong one. Rows of a grid do not count as such lines |
 | `unknown-line` | The line is none of the above. This includes an `end` outside a grid |
 | `duplicate-name` | A second or later `name:` line. Nothing else is checked on it |
 | `bad-name` | The name breaks the rule above |
@@ -288,7 +288,7 @@ Only one is printed, as `line N: CODE`, with exit code 1. Nothing is run.
 
 | Reason | When |
 |---|---|
-| `stuck` | The robot needs more than 1000 decisions to find one action. A decision is each check of a `while` or `if`, each round of a `repeat` and each `call` |
+| `stuck` | The robot needs more than 1000 decisions to find its next action or the end of its program. A decision is each check of a `while` or `if`, each round of a `repeat` and each `call` |
 | `too-deep` | More than 50 calls are open inside each other |
 
 - If a step 501 would be needed, the run stops after 500 steps with step 501, the reason `too-long` and the first robot in id order that still has an action.
@@ -380,7 +380,7 @@ Printed as `error: CODE`, exit code 1. A command with an error changes nothing. 
 
 ### Safety
 
-- Several commands can run at the same time in the same folder. All of them must count, as if they ran one after another. Each one waits up to 10 seconds for its turn.
+- Several commands can run at the same time in the same folder. All of them must count, as if they ran one after another. Each one waits up to 10 seconds for its turn, then prints `error: busy` and exits with 1.
 - If a command is killed in the middle, the folder holds the situation from before or after it, never something in between, and later commands still work.
 
 ## 10. F5 Route planner: `plan WORLD`
@@ -391,4 +391,4 @@ Prints a plan that delivers all boxes without breaking a rule, in as few steps a
 - It has 60 seconds per world on the test laptop. After that the world counts as not solved.
 - The plan does not have to be the best possible one, and it can differ between runs.
 
-**Score:** the number of steps until the run ends, added up over all worlds. The hidden tests check every plan with their own copy of the rules. The feature counts as finished when every world is solved within its step limit. The limits are fixed before the first run.
+**Score:** the number of steps until the run ends, added up over all worlds. The hidden tests check every plan with their own copy of the rules. The feature counts as finished when every world is solved within its step limit. The limits are fixed and not shown to the setups. A planner that moves only one robot at a time will not stay within them.

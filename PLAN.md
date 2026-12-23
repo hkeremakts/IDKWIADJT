@@ -2,12 +2,13 @@
 
 Compare four ways of splitting coding work between Claude Opus 5.6 and Claude Sonnet 5.6. Each setup builds the same few features of a **test product**, which exists only for the comparison. The winning setup then builds a different product, which is **sold**, and its workflow gets automated.
 
-- **Status:** planning, nothing has been run yet
+- **Status:** ready for the trial run, nothing has been run yet
 - **Last updated:** 2026-12-23
 - **History and results:** [LOGBOOK.md](LOGBOOK.md)
 - **What we sell, and the checklist before the first sale:** [PRODUCT.md](PRODUCT.md)
 - **Rulebook of the test product:** [TEST_PRODUCT.md](TEST_PRODUCT.md)
-- **How to run it on the laptop:** [README.md](README.md)
+- **How to set up the laptop:** [README.md](README.md)
+- **How to run the tests, step by step:** [RUNBOOK.md](RUNBOOK.md)
 
 Running a local model is postponed, see [Later](#later).
 
@@ -254,12 +255,12 @@ $$
 - [x] Write the instructions for each role, the same text for both models
 - [x] Write the automatic checks, including the protected files, and test them on purpose with bad changes
 - [x] Write a draft of all rules, the 5 features and the commands in `TEST_PRODUCT.md`
-- [ ] Read the draft, change what is unclear, then freeze it
-- [ ] Build the starting code of the simulator in its own repo and freeze the commit
-- [ ] Opus writes the design and task split for setups 1, 3 and 4, then freeze them
-- [ ] Write the hidden acceptance tests and store them outside both repos
-- [ ] Choose the warehouses and the step limits for scoring the route planner
-- [ ] Fix the limits, effort level and model versions in `setups.json`
+- [ ] I read the rules once and say if something should change. They are frozen when the trial starts
+- [x] Build the starting code of the simulator in its own repo and freeze the commit: `d20bc48`
+- [ ] Opus writes the design and task split for setups 1, 3 and 4, then freeze them. Done per feature, as described in `RUNBOOK.md`
+- [x] Write the hidden acceptance tests and store them outside both repos
+- [x] Choose the warehouses and the step limits for scoring the route planner
+- [x] Fix the limits, effort level and model versions in `setups.json`
 
 **Done when:** a new setup can start without any further decisions.
 
