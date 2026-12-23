@@ -6,6 +6,7 @@ Compare four ways of splitting coding work between Claude Opus 5.6 and Claude So
 - **Last updated:** 2026-12-23
 - **History and results:** [LOGBOOK.md](LOGBOOK.md)
 - **What we sell, and the checklist before the first sale:** [PRODUCT.md](PRODUCT.md)
+- **Rulebook of the test product:** [TEST_PRODUCT.md](TEST_PRODUCT.md)
 - **How to run it on the laptop:** [README.md](README.md)
 
 Running a local model is postponed, see [Later](#later).
@@ -32,10 +33,10 @@ Running a local model is postponed, see [Later](#later).
 
 A simulator for robots that move boxes on a grid. The rules are invented, so the models cannot know them from training. It has no graphical interface, and a script can check every result.
 
-Example rules, the full list is written in phase 1:
+Example rules, the full list is in [TEST_PRODUCT.md](TEST_PRODUCT.md):
 
 - A robot carrying a box cannot turn left.
-- A floor tile breaks after the third robot crosses it.
+- A floor tile breaks after it was entered three times.
 - Two robots next to each other share battery power.
 
 | Part | Level | Feature | What it shows |
@@ -218,7 +219,7 @@ $$
 \text{Saving} = \left( 1 - \frac{C_{\text{finished}}}{C_{\text{finished, setup 1}}} \right) \times 100\%
 $$
 
-`tools/run_role.py` logs every session in `results/sessions.csv`, and `tools/summary.py` adds up the numbers. A session that hits the time limit has no known cost, so note it in the logbook.
+`tools/run_role.py` logs every session in `results/sessions.csv`, and `tools/summary.py` adds up the numbers. Tokens are also counted for sessions that are stopped by the time limit. Only the answer that was being written at that moment is missing.
 
 ## Steps
 
@@ -234,7 +235,8 @@ $$
 
 - [x] Write the instructions for each role, the same text for both models
 - [x] Write the automatic checks, including the protected files, and test them on purpose with bad changes
-- [ ] Write all rules of the warehouse, the requirements of the 5 features and the public interface, then freeze them
+- [x] Write a draft of all rules, the 5 features and the commands in `TEST_PRODUCT.md`
+- [ ] Read the draft, change what is unclear, then freeze it
 - [ ] Build the starting code of the simulator in its own repo and freeze the commit
 - [ ] Opus writes the design and task split for setups 1, 3 and 4, then freeze them
 - [ ] Write the hidden acceptance tests and store them outside both repos

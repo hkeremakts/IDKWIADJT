@@ -6,6 +6,7 @@ Which mix of Claude Opus 5.6 and Claude Sonnet 5.6 builds the best app for the m
 |---|---|
 | [PLAN.md](PLAN.md) | The setups, the rules and the steps |
 | [LOGBOOK.md](LOGBOOK.md) | What was done, decided and learned |
+| [TEST_PRODUCT.md](TEST_PRODUCT.md) | Rulebook of the test product, the same for all setups |
 | [PRODUCT.md](PRODUCT.md) | What we sell, and the checklist before the first sale |
 | `setups.json` | Which model does which job in each setup |
 | `checks.json` | Protected files, forbidden markers and test commands |
@@ -76,8 +77,10 @@ After a feature is finished, run its hidden tests, add a row to `results/feature
 python3 tools/summary.py
 ```
 
+This prints two tables: the results per setup, and the tokens per setup and model. For the trial, use `python3 tools/summary.py --results results/trial`.
+
 Run the design that setups 1, 3 and 4 share once, with `--setup all --role planner`. Its cost is then added to all three setups.
 
 For the trial run, add `--results results/trial` to every command, so it is not counted in the main test.
 
-`--dry-run` prints the command without starting a session. Costs are estimates by Claude Code, not a bill.
+`--dry-run` prints the command without starting a session. Costs are estimates, not a bill. If Claude's prices change, update `prices_per_million` in `setups.json`. They are used for sessions that did not finish.

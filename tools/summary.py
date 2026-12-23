@@ -6,6 +6,7 @@ Reads results/sessions.csv (written by run_role.py) and results/features.csv
 """
 from __future__ import annotations
 
+import argparse
 import csv
 import json
 import sys
@@ -51,11 +52,38 @@ def summarize(sessions: list[dict], features: list[dict], names: dict) -> list[s
     return lines
 
 
+def token_table(sessions: list[dict], names: dict) -> list[str]:
+    keys = ("input_tokens", "output_tokens", "cache_write_tokens", "cache_read_tokens")
+    totals: dict = defaultdict(lambda: defaultdict(float))
+    for row in sessions:
+        for setup in ("1", "3", "4") if row["setup"] == "all" else (row["setup"],):
+            group = (setup, row["model"])
+            for key in (*keys, "cost_usd"):
+                totals[group][key] += float(row[key] or 0)
+            totals[group]["sessions"] += 1
+            totals[group]["unfinished"] += row["status"] != "ok"
+    lines = [
+        "| Setup | Model | Sessions | Unfinished | Input | Output | Cache write | Cache read | Cost |",
+        "|---|---|---|---|---|---|---|---|---|",
+    ]
+    for setup, model in sorted(totals):
+        use = totals[setup, model]
+        counts = " | ".join(f"{use[key]:,.0f}" for key in keys)
+        lines.append(f"| {setup}. {names[setup]} | {model} | {use['sessions']:.0f} | "
+                     f"{use['unfinished']:.0f} | {counts} | ${use['cost_usd']:.2f} |")
+    return lines
+
+
 def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--results", type=Path, default=ROOT / "results")
+    results = parser.parse_args().results
     config = json.loads((ROOT / "setups.json").read_text(encoding="utf-8"))
     names = {key: value["name"] for key, value in config["setups"].items()}
-    results = ROOT / "results"
-    print("\n".join(summarize(read(results / "sessions.csv"), read(results / "features.csv"), names)))
+    sessions = read(results / "sessions.csv")
+    print("\n".join(summarize(sessions, read(results / "features.csv"), names)))
+    print()
+    print("\n".join(token_table(sessions, names)))
     return 0
 
 

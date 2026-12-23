@@ -18,7 +18,7 @@ import summary
 FAKE = """#!{python}
 import json, sys
 open({log!r}, "w").write(json.dumps([sys.argv[1:], sys.stdin.read()]))
-print(json.dumps({{"is_error": {error}, "result": "done", "num_turns": 3, "total_cost_usd": 0.3,
+print(json.dumps({{"type": "result", "is_error": {error}, "result": "done", "num_turns": 3, "total_cost_usd": 0.3,
   "modelUsage": {{"claude-sonnet-5-6": {{"inputTokens": 10, "outputTokens": 20,
   "cacheCreationInputTokens": 30, "cacheReadInputTokens": 40, "costUSD": 0.3}}}}}}))
 """
@@ -60,6 +60,35 @@ class RunRole(unittest.TestCase):
         done, rows, _ = self.run_role("coder", error=True)
         self.assertEqual(done.returncode, 1)
         self.assertEqual(rows[0]["status"], "error")
+
+
+    def test_unfinished_session_keeps_its_tokens(self):
+        folder = Path(tempfile.mkdtemp())
+        start = {"type": "message_start", "message": {"model": "claude-sonnet-5-6", "usage": {
+            "input_tokens": 1000, "output_tokens": 1, "cache_read_input_tokens": 100000,
+            "cache_creation_input_tokens": 3000,
+            "cache_creation": {"ephemeral_1h_input_tokens": 1000}}}}
+        delta = {"type": "message_delta", "usage": {"output_tokens": 500}}
+        lines = [json.dumps({"type": "stream_event", "event": event})
+                 for event in (start, delta, start)]
+        fake = folder / "claude"
+        fake.write_text(f"#!{sys.executable}\nimport time\nprint({chr(10).join(lines)!r}, flush=True)\n"
+                        "time.sleep(60)\n")
+        fake.chmod(0o755)
+        (folder / "T-001.md").write_text("x")
+        done = subprocess.run(
+            [sys.executable, str(ROOT / "tools/run_role.py"), "--setup", "3", "--role", "coder",
+             "--workdir", str(folder), "--input", str(folder / "T-001.md"),
+             "--results", str(folder / "results"), "--max-minutes", "0.03"],
+            env={**os.environ, "PATH": f"{folder}{os.pathsep}{os.environ['PATH']}"},
+            capture_output=True, text=True, check=False, timeout=30)
+        self.assertEqual(done.returncode, 1, done.stderr)
+        with (folder / "results/sessions.csv").open() as handle:
+            row = next(csv.DictReader(handle))
+        self.assertEqual((row["status"], row["input_tokens"], row["output_tokens"],
+                          row["cache_read_tokens"]), ("timeout", "2000", "501", "200000"))
+        # 2000*2 + 501*10 + 200000*0.1 + 4000*2.5 + 2000*4, per million
+        self.assertAlmostEqual(float(row["cost_usd"]), 0.04701)
 
 
 class Check(unittest.TestCase):
@@ -122,6 +151,15 @@ class Summary(unittest.TestCase):
         lines = summary.summarize(sessions, features, {"2": "B", "3": "C"})
         self.assertIn("| 3. C | 1 of 2 | 50% | 75% | $6.00 | $6.00 |", lines)
         self.assertIn("| 2. B | 0 of 0 | - | - | $0.00 | - |", lines)
+
+
+    def test_tokens_per_model(self):
+        row = {"setup": "all", "model": "claude-opus-5-6", "status": "ok", "input_tokens": "1500",
+               "output_tokens": "20", "cache_write_tokens": "", "cache_read_tokens": "5", "cost_usd": "1"}
+        lines = summary.token_table([row, {**row, "setup": "3", "status": "timeout"}],
+                                    {"1": "A", "3": "C", "4": "D"})
+        self.assertIn("| 3. C | claude-opus-5-6 | 2 | 1 | 3,000 | 40 | 0 | 10 | $2.00 |", lines)
+        self.assertIn("| 1. A | claude-opus-5-6 | 1 | 0 | 1,500 | 20 | 0 | 5 | $1.00 |", lines)
 
 
 if __name__ == "__main__":

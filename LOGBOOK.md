@@ -25,7 +25,28 @@ Three features, each built twice by each setup. A setup counts as better when it
 | 3. Sonnet codes | | | | | | | | | | |
 | 4. Opus leads | | | | | | | | | | |
 
+### Tokens of the main test
+
+Copied from `python3 tools/summary.py`. Unfinished means stopped by the time limit, by hand or by an error.
+
+| Setup | Model | Sessions | Unfinished | Input | Output | Cache write | Cache read | Cost |
+|---|---|---|---|---|---|---|---|---|
+
 ## Entries
+
+### 2026-12-23: Rulebook draft and token counting
+
+**Done**
+- Wrote the first draft of the rulebook, `TEST_PRODUCT.md`: the rules, the 5 features, the commands and the errors.
+- Checked the examples of the rules, F1, F2 and F3 with a small private version of the simulator. F4 and F5 have not been tried out yet.
+- `tools/summary.py` now also shows tokens per setup and model.
+
+**Problems**
+- Sessions stopped by the time limit had no token count, which would have made slow setups look cheap. Tokens are now counted while a session runs. Tested with the real Claude Code program against a stand-in for the Claude API, so without cost.
+
+**Next**
+- Read the rulebook, change what is unclear, then freeze it.
+- Write the starting code and the hidden tests.
 
 ### 2026-12-23: Separate test product
 
