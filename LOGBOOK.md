@@ -34,6 +34,37 @@ Copied from `python3 tools/summary.py`. Unfinished means stopped by the time lim
 
 ## Entries
 
+### 2026-12-23: Answers for F1
+
+**Done**
+- Opus designed F1 for setups 1, 3 and 4: two tasks, both high risk, 128 seconds, $0.63.
+- I approved the outline without changes. It was renamed from `F1-map-reader.md` to `F1.md`, the name the runbook expects.
+
+**Decided**
+- A grid without an `end` and without characters gives only `grid-empty`.
+- `grid: abc` is an `unknown-line`, and `missing-grid` is reported if there is no real `grid:` line.
+- A byte order mark and bytes that are not UTF-8 get no special treatment. Bad bytes become U+FFFD, never a traceback.
+- These are the defaults of the planner. They are now in `TEST_PRODUCT.md` section 6.
+- New rule in `RUNBOOK.md`: answers are also saved in `answers/`, and the planner of setup 2 gets that file as an extra input. The app is frozen with the older rules, so setup 2 would not see them otherwise.
+
+
+### 2026-12-23: Laptop set up, trial started
+
+**Done**
+- Steps 1 to 4 of `START.md`. All checks pass: 17 tests of the tools, and 34 tests, linter and types of the starting code at `d20bc48` without changes.
+- Reading the usage works on this laptop. At the start: 9% of the 5-hour limit and 33% of the weekly limit.
+- A real Sonnet session gets the shared venv.
+- Started the trial run with the design of F1.
+
+**Versions**
+- Claude Code 2.1.357, Python 3.15.2 on macOS.
+- pytest 9.2.0, ruff 0.17.8, mypy 2.5.0.
+- Models: `claude-opus-5-6` and `claude-sonnet-5-6`, medium effort.
+
+**Problems**
+- The sign-in of Claude Code ends between 2026-12-28 and 2026-12-31. It has to be renewed before then, or sessions will fail.
+
+
 ### 2026-12-23: Time limit
 
 **Decided**

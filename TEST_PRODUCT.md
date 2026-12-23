@@ -195,6 +195,9 @@ One line of output for each: `line N: CODE`, sorted by line, then by code. The s
 
 - `off-floor` is not checked if the grid is missing or has any `grid-` mistake. `duplicate-grid` does not count for this.
 - Robots and boxes are checked against the whole file, so a robot line can come before the grid. "Earlier" means a smaller line number. Lines with a mistake other than `bad-robot` or `bad-box` still count as earlier lines.
+- A grid without an `end` and without any row with characters, for example `grid:` as the last line, gives only `grid-empty`.
+- `grid: abc` is an `unknown-line`. `missing-grid` is also reported if there is no real `grid:` line.
+- A byte order mark or bytes that are not UTF-8 get no special treatment. Bad bytes become U+FFFD, and the normal rules then apply. There is never a traceback.
 
 Example:
 

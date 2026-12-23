@@ -2,7 +2,7 @@
 
 Compare four ways of splitting coding work between Claude Opus 5.6 and Claude Sonnet 5.6. Each setup builds the same few features of a **test product**, which exists only for the comparison. The winning setup then builds a different product, which is **sold**, and its workflow gets automated.
 
-- **Status:** ready for the trial run, nothing has been run yet
+- **Status:** trial run in progress
 - **Last updated:** 2026-12-23
 - **History and results:** [LOGBOOK.md](LOGBOOK.md)
 - **What we sell, and the checklist before the first sale:** [PRODUCT.md](PRODUCT.md)

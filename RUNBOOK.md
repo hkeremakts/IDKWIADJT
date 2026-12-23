@@ -48,7 +48,11 @@ git -C ../IDKWIADJT-runs/design/$F commit -m "$F design"
 
 Setup 2 designs for itself: use `--setup 2` and the folder of its own build instead of `design/$F`. It makes a new design for each repeat.
 
-**The user reads each outline** (`outline/$F.md`) before it is used. Show where it is and wait. If the outline has a question that `RULES.md` does not answer, ask the user. The answer goes into `TEST_PRODUCT.md` and is the same for all setups.
+**The user reads each outline** (`outline/$F.md`) before it is used. Show where it is and wait. If the outline has a question that `RULES.md` does not answer, ask the user. The answer is the same for all setups:
+
+- Add it to the section of the feature in `TEST_PRODUCT.md`, and save it in `answers/$F.md` in this repo.
+- Give `answers/$F.md` to the planner of setup 2 as an extra `--input` file, in every repeat. The clones only have the older `RULES.md`, so setup 2 would not see the answer otherwise.
+- If the answer changes the shared outline or its tasks, tell the user before anything is built.
 
 ## 2. Build a feature
 
