@@ -307,6 +307,8 @@ Only one is printed, as `line N: CODE`, with exit code 1. Nothing is run.
 - If one robot still has an action after 500 steps and another is `stuck` or `too-deep`, then `stuck` or `too-deep` is reported, whatever the id order.
 - A `call` that is both decision 1001 and open call 51 is `stuck`.
 - A block can be empty, as in `while carrying { }`.
+- Lines end with `\n`, `\r\n` or `\r`.
+- A byte order mark or bytes that are not UTF-8 are ignored in a comment and are `syntax` anywhere else. There is never a traceback.
 
 ## 8. F3 Report: `report WORLD PLAN`
 

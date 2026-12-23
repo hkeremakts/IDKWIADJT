@@ -34,6 +34,17 @@ Copied from `python3 tools/summary.py`. Unfinished means stopped by the time lim
 
 ## Entries
 
+### 2026-12-23: F1 finished, F2 finished by three setups
+
+**Done**
+- Trial, F1: setup 2 also passes all 24 hidden tests, for $1.32. It built F1 as one task.
+- Trial, F2: setups 1, 3 and 4 pass all 27 hidden tests. Every task was accepted at the first attempt. Cost with the shared design: setup 1 $7.11, setup 3 $6.08, setup 4 $4.28.
+- Setup 2 designed F2 as three tasks. I approved its outline without changes.
+
+**Decided**
+- Two more answers for F2, about line endings and bytes that are not UTF-8. The finished F2 builds already read files this way.
+
+
 ### 2026-12-23: F1 with three setups, outlines of F1 and F2 approved
 
 **Done**
