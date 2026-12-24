@@ -124,6 +124,7 @@ These cutoffs are practical rules, not a statistical proof. They are fixed befor
 - Every task gets at most **three attempts** in every setup, always by the coder of that setup.
 - After three failures the task is marked failed and the run continues. Nobody else fixes it, otherwise the result would no longer show what that setup can do.
 - If a failed task blocks others, Opus writes the smallest replacement that unblocks them. The task still counts as failed, and this work is logged separately.
+- The same rule applies when a **wrong test** blocks others. If running the app shows that the test is wrong and the code is right, a separate Opus session corrects only that test, in every setup. The task still counts as failed, because the setup wrote the test itself. The cost is logged in `results/unblock/` and reported next to the cost of the setup, not in it.
 
 ### Rules for coding sessions
 

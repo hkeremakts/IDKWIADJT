@@ -3,6 +3,7 @@ hidden_tests/
 runs/
 results/output/
 results/*/output/
+results/**/output/
 .env
 .env.*
 *.pem

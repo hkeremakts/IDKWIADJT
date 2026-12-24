@@ -90,6 +90,9 @@ python3 tools/run_role.py --setup $S --repeat $N --role reviewer --feature $F --
 - **High risk:** use `--role high_risk_reviewer` in step d.
 - **Checks fail, the coder session fails, or the review says REVISE:** go back to step b with the next `--attempt` number and add the output of the checks or the review as a second input file. The old code stays. `BASE` stays the same.
 - **After three failed attempts** the task is marked failed. Continue as described under "Attempts" in `PLAN.md`.
+- **A failed task whose own test is wrong:** first run the app to confirm that the coder is right. Then, if other tasks depend on it, start one session outside the setup. It always uses `--setup 1`, because that makes it Opus, and the results folder shows which setup it belongs to:
+  `python3 tools/run_role.py --setup 1 --repeat $N --role spec_writer --feature $F --task $T --results results/unblock/setup$S --workdir "$RUN" --input templates/unblock.md "$RUN/outline/$F.md" "$RUN/tasks/$T.md" <last report of the coder>`
+  Check with `git diff` that only the test (and the task file) changed, run `tools/check.py`, commit it as "$T unblocked" and continue with the next task. Do not start another attempt or a review for the failed task. If the session changes nothing or the suite still fails, ask the user.
 - **A spec session that stops because of a contradiction:** ask the user.
 - **A planner, spec writer or reviewer that does not finish** (exit code 1, for example out of time): this is not a failed attempt of the coder. Undo its changes as in step 1 of [When a limit is reached](#when-a-limit-is-reached), for the design in its own folder, and run the same command once more. If it fails again, stop and ask the user. Both sessions stay in the log and count toward the cost of the setup.
 

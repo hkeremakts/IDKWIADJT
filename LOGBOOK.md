@@ -34,6 +34,20 @@ Copied from `python3 tools/summary.py`. Unfinished means stopped by the time lim
 
 ## Entries
 
+### 2026-12-24: Setup 1 fails one task of F5 because of its own test
+
+**Result so far, F5, repeat 1**
+- Setup 1: `T-001`, `T-002` and `T-003` accepted at the first attempt. `T-004` failed all three attempts. Each time 349 tests passed and the same one failed: a test in `tests/test_search.py` expects 13 steps as the best plan for a small world.
+- The coder said 11 steps are possible. I had its plan run through the app: 11 steps, all boxes delivered. The test, written by the Opus spec writer of the same setup, is wrong and the code is right. `T-005` is blocked, because its checks run the whole suite.
+- Setup 3: `T-001` accepted at the first attempt, `T-002` has its spec. It was started while setup 1 was paused for the decision below.
+
+**Decided**
+- A separate Opus session corrects only the wrong test, then setup 1 goes on with `T-005`. `T-004` still counts as failed. The same rule applies to every setup, see "Attempts" in `PLAN.md`. The session gets a fixed text, `templates/unblock.md`, and its cost is logged in `results/unblock/`.
+
+**Learned**
+- A coder that may not change tests cannot recover from a wrong one, so two of the three attempts were wasted.
+
+
 ### 2026-12-24: Outline of F5 approved
 
 **Done**
