@@ -17,3 +17,6 @@ time,setup,repeat,feature,task,role,attempt,model,effort,status,seconds,turns,in
 2026-12-24T01:19:23+03:00,3,1,F5,T-001,coder,1,claude-sonnet-5-6,medium,ok,84,21,16,13691,58240,270494,0.396951
 2026-12-24T01:20:50+03:00,3,1,F5,T-001,high_risk_reviewer,1,claude-opus-5-6,medium,ok,56,5,8,5976,38873,103042,0.451144
 2026-12-24T01:21:47+03:00,3,1,F5,T-002,spec_writer,1,claude-opus-5-6,medium,ok,596,33,22,75297,135288,820889,2.75251
+2026-12-24T10:40:08+03:00,3,1,F5,T-002,coder,1,claude-sonnet-5-6,medium,ok,1681,20,36,46699,142048,774857,1.11274
+2026-12-24T16:48:06+03:00,3,1,F5,T-002,high_risk_reviewer,1,claude-opus-5-6,medium,ok,110,8,10,7080,51179,148121,0.580696
+2026-12-24T17:33:45+03:00,3,1,F5,T-003,spec_writer,1,claude-opus-5-6,medium,ok,1431,39,30,70187,263331,951723,3.700853

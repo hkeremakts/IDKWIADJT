@@ -34,6 +34,21 @@ Copied from `python3 tools/summary.py`. Unfinished means stopped by the time lim
 
 ## Entries
 
+### 2026-12-25: Main test paused during F5
+
+**Done**
+- Setup 3: `T-002` accepted at the first attempt, spec and tests of `T-003` written, no contradiction found.
+- The laptop slept with the lid closed for most of 24 December, so little else was done. The `T-002` coder and the `T-003` spec session ran across those sleeps. Both ended normally, but their times are less reliable than the others.
+
+**Decided**
+- The main test is paused. I first want to build a real web app with setup 4, Opus leads. This is a choice made before the results: the test has not shown yet which setup is best.
+
+**Where to continue**
+- Setup 3, F5: the spec of `T-003` is in the run folder but not committed there. Do not reset the folder. Next step: commit it and start the coder, attempt 1.
+- Setup 1, F5: correct the wrong test of `T-004` as described in `RUNBOOK.md`, then `T-005`.
+- Then setup 4 and setup 2.
+
+
 ### 2026-12-24: Setup 1 fails one task of F5 because of its own test
 
 **Result so far, F5, repeat 1**
